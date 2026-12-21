@@ -1,0 +1,62 @@
+.ctl {
+  min-width: 64px;
+  height: 64px;
+  border: 3px solid var(--gold);
+  border-radius: 999px;
+  background: rgba(200, 16, 46, 0.88);
+  color: var(--white);
+  font: 700 26px/1 system-ui, sans-serif;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.ctl[hidden] {
+  display: none;
+}
+
+.ctl--round {
+  width: 72px;
+  height: 72px;
+}
+
+.ctl--skip {
+  padding: 0 20px;
+  font-size: 15px;
+  background: rgba(42, 10, 18, 0.75);
+}
+
+.ctl.is-down,
+.ctl:active {
+  transform: scale(0.92);
+  filter: brightness(1.2);
+}
+
+.ctl:disabled {
+  opacity: 0.35;
+}
+
+.ctl--interact {
+  animation: ctl-pop 0.45s ease-out;
+}
+
+@keyframes ctl-pop {
+  0% {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.2);
+  }
+  80% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ctl--interact,
+  .rotate__icon {
+    animation: none;
+  }
+}

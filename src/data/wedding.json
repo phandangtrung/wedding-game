@@ -1,0 +1,13 @@
+{
+  "groom": { "name": "Đăng Trung" },
+  "bride": { "name": "Thanh Thuý" },
+  "party": {
+    "datetime": "2027-05-16T11:00:00+07:00",
+    "isTentative": true
+  },
+  "venues": {
+    "nha_trai": { "label": "Nhà trai", "name": "", "address": "", "mapUrl": "" },
+    "nha_gai": { "label": "Nhà gái", "name": "", "address": "", "mapUrl": "" }
+  },
+  "mascot": { "name": "Mimi", "selfPronoun": "em" }
+}
