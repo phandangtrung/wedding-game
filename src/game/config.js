@@ -11,3 +11,38 @@ export const COLORS = {
   lamp: 0xffd58a, // ánh đèn vàng ấm
   night: 0x2a0a12,
 };
+
+/** Đường mặt đất của từng scene, tỉ lệ theo chiều cao 720 (0 = đỉnh, 1 = đáy). */
+export const GROUND_Y = {
+  Gate: 0.86,
+  School: 0.86,
+  Hallway: 0.86,
+  River: 0.86,
+  Ceremony: 0.86,
+};
+
+/** Tinh chỉnh dáng đi. */
+export const ACTORS = {
+  player: {
+    height: 220, // chiều cao trong game (px)
+    shadowWidth: 110,
+    bobHeight: 4, // nhún lên (px)
+    bobMs: 140, // thời gian một chiều lên hoặc xuống
+    angle: 2.5, // lắc ± độ
+    scaleMin: 0.97,
+    scaleMax: 1.02,
+    fadeMs: 120, // cross-fade idle ↔ walk
+    shadowShrink: 0.15, // bóng co bao nhiêu khi nhún lên
+  },
+  mimi: {
+    height: 120,
+    shadowWidth: 70,
+    bobHeight: 4,
+    bobMs: 110,
+    angle: 2.5,
+    scaleMin: 0.97,
+    scaleMax: 1.02,
+    fadeMs: 120,
+    shadowShrink: 0.2,
+  },
+};

@@ -17,3 +17,6 @@ export function getGender() {
   const preview = import.meta.env.DEV && new URLSearchParams(window.location.search).get('gender');
   return (state.guest?.gender ?? preview) === 'female' ? 'female' : 'male';
 }
+
+/** ?debug=1: vẽ đường mặt đất để căn chỉnh. */
+export const DEBUG = new URLSearchParams(window.location.search).get('debug') === '1';

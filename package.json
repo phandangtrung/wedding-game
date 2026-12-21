@@ -9,12 +9,14 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
-    "preview": "vite preview --host"
+    "preview": "vite preview --host",
+    "trim-assets": "node scripts/trim-assets.mjs"
   },
   "dependencies": {
     "phaser": "^3.90.0"
   },
   "devDependencies": {
+    "sharp": "^0.35.6",
     "vite": "^8.4.4"
   }
 }

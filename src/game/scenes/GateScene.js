@@ -1,19 +1,28 @@
 import Phaser from 'phaser';
-import { COLORS, BASE_WIDTH, MAX_WIDTH, GAME_HEIGHT } from '../config.js';
-import { state, getGender } from '../../state.js';
+import { COLORS, BASE_WIDTH, MAX_WIDTH, GAME_HEIGHT, GROUND_Y } from '../config.js';
+import { state, getGender, DEBUG } from '../../state.js';
 import { preloadScene } from '../assets.js';
 import Player from '../entities/Player.js';
 import Mimi from '../entities/Mimi.js';
 import { controls } from '../../ui/controls.js';
 
+/** Bật/tắt và chỉnh từng lớp tại đây. */
+const LAYERS = {
+  far: { visible: true, alpha: 0.6, tint: 0xffe8c8, blur: 3 }, // blur: 1 = nét, càng lớn càng mờ
+  mid: { visible: true, alpha: 0.85, tint: 0xffffff, blur: 1 },
+  ground: { visible: false, alpha: 0.9, color: 0x6e1423 }, // dải đất trơn dưới chân
+  near: { visible: false, alpha: 1, tint: 0xffffff, blur: 1, cropBottom: 0.2 }, // chỉ giữ 20% dưới
+};
+const FACTOR = { far: 0.2, mid: 0.5, near: 1 }; // tốc độ parallax
+const DEPTH = { far: 0, mid: 1, ground: 2, actors: 10, near: 20, debug: 30 };
+
 const WORLD_WIDTH = BASE_WIDTH * 3; // thế giới rộng như nhau trên mọi máy
-const GROUND_Y = 560; // chừa chỗ cho nút điều khiển trên màn thấp
+const GROUND = Math.round(GAME_HEIGHT * GROUND_Y.Gate);
 const GATE_CENTER_X = BASE_WIDTH / 2;
 
 /** Bề rộng cần vẽ để lớp có scrollFactor này phủ hết hành trình camera. */
 const layerWidth = (factor) => MAX_WIDTH + (WORLD_WIDTH - MAX_WIDTH) * factor;
 
-/** 3 lớp parallax, camera bám theo player. */
 export default class GateScene extends Phaser.Scene {
   constructor() {
     super('Gate');
@@ -25,36 +34,31 @@ export default class GateScene extends Phaser.Scene {
 
   create() {
     this.cameras.main.setBounds(0, 0, WORLD_WIDTH, GAME_HEIGHT);
-    this.labels = [];
 
     // Trời (đứng yên)
     this.add
       .graphics()
       .fillGradientStyle(0x2a0a12, 0x2a0a12, 0xb8505a, 0xb8505a, 1)
-      .fillRect(0, 0, MAX_WIDTH, GROUND_Y)
+      .fillRect(0, 0, MAX_WIDTH, GAME_HEIGHT)
       .setScrollFactor(0);
 
-    // Có ảnh thì dùng ảnh, thiếu thì vẽ hình chữ nhật
-    this.addLayer('gate_far', 0.2, () => this.createFarLayer());
-    this.addLayer('gate_mid', 0.5, () => this.createMidLayer());
-    this.addLayer('gate_near', 1, () => this.createNearLayer());
+    this.addLayer('far');
+    this.addLayer('mid');
+    this.addGround();
+    this.addLayer('near');
 
-    this.addLabel(56, 'GateScene (placeholder)', 34);
-    this.addLabel(100, state.code ? `Mã mời: ${state.code}` : 'Chưa có mã mời', 26);
-
-    this.player = new Player(this, 260, GROUND_Y + 6, getGender(), { minX: 90, maxX: WORLD_WIDTH - 90 });
+    this.player = new Player(this, 500, GROUND, getGender(), { minX: 90, maxX: WORLD_WIDTH - 90 });
     this.mimi = new Mimi(this, this.player);
+    this.player.setDepth(DEPTH.actors);
+    this.mimi.setDepth(DEPTH.actors + 1);
     this.cameras.main.startFollow(this.player, false, 0.12, 1);
+
+    if (DEBUG) this.addDebug();
 
     this.nearGate = false;
     controls.show({ skip: () => this.scene.start('Stage') });
     this.events.on('pause', controls.releaseAll); // xoay máy giữa lúc đang giữ nút
-
-    const layout = () => this.labels.forEach((label) => label.setX(this.scale.width / 2));
-    layout();
-    this.scale.on('resize', layout);
     this.events.once('shutdown', () => {
-      this.scale.off('resize', layout);
       this.events.off('pause', controls.releaseAll);
       controls.hide();
     });
@@ -67,9 +71,9 @@ export default class GateScene extends Phaser.Scene {
     this.updateInteract();
   }
 
-  /** Demo ✋: hiện khi đứng gần cổng, bấm thì Mimi vẫy tay. */
+  /** Demo ✋: hiện khi đứng gần x=640, bấm thì Mimi vẫy tay. */
   updateInteract() {
-    const near = Math.abs(this.player.x - GATE_CENTER_X) < 140;
+    const near = Math.abs(this.player.x - GATE_CENTER_X) < 100;
     if (near === this.nearGate) return;
     this.nearGate = near;
     if (!near) return controls.hideInteract();
@@ -79,59 +83,79 @@ export default class GateScene extends Phaser.Scene {
     });
   }
 
-  /** Ảnh nền cao bằng khung game, lặp ngang cho đủ hành trình camera. */
-  addLayer(key, factor, fallback) {
-    if (!this.textures.exists(key)) return fallback();
+  addLayer(name) {
+    const { visible, alpha, tint, blur, cropBottom } = LAYERS[name];
+    if (!visible) return;
+    let key = `gate_${name}`;
+    if (!this.textures.exists(key)) return this.addFallback(name);
+    if (blur > 1) key = this.softTexture(key, blur);
+
     const source = this.textures.get(key).getSourceImage();
     const width = Math.round(source.width * (GAME_HEIGHT / source.height));
-    for (let x = 0; x < layerWidth(factor); x += width) {
-      this.add.image(x, 0, key).setOrigin(0).setDisplaySize(width, GAME_HEIGHT).setScrollFactor(factor, 1);
+    for (let x = 0; x < layerWidth(FACTOR[name]); x += width) {
+      const image = this.add
+        .image(x, 0, key)
+        .setOrigin(0)
+        .setDisplaySize(width, GAME_HEIGHT)
+        .setScrollFactor(FACTOR[name], 1)
+        .setAlpha(alpha)
+        .setTint(tint)
+        .setDepth(DEPTH[name]);
+      if (cropBottom) {
+        image.setCrop(0, source.height * (1 - cropBottom), source.width, source.height * cropBottom);
+      }
     }
   }
 
-  // Lớp xa: núi
-  createFarLayer() {
-    for (let i = 0; i * 300 < layerWidth(0.2); i++) {
-      this.box(i * 300, GROUND_Y, 270, 230 + (i % 3) * 80, 0x5b2333, 0.2);
+  /** Làm mờ một lần lúc tạo (thu nhỏ rồi phóng lại): chạy được cả Canvas, không tốn FPS. */
+  softTexture(key, factor) {
+    const softKey = `${key}_soft${factor}`;
+    if (this.textures.exists(softKey)) return softKey;
+    const source = this.textures.get(key).getSourceImage();
+    const canvas = this.textures.createCanvas(
+      softKey,
+      Math.round(source.width / factor),
+      Math.round(source.height / factor),
+    );
+    canvas.context.imageSmoothingQuality = 'high';
+    canvas.context.drawImage(source, 0, 0, canvas.width, canvas.height);
+    canvas.refresh();
+    return softKey;
+  }
+
+  /** Thiếu ảnh: vài hình khối thưa, đơn giản. */
+  addFallback(name) {
+    if (name === 'near') return;
+    const { alpha } = LAYERS[name];
+    const factor = FACTOR[name];
+    const [gap, width, height, color] = name === 'far' ? [620, 520, 300, 0x5b2333] : [760, 220, 180, 0x8a2b36];
+    for (let x = 0; x < layerWidth(factor); x += gap) {
+      const shape =
+        name === 'far'
+          ? this.add.ellipse(x + width / 2, GROUND, width, height, color)
+          : this.add.rectangle(x + 120, GROUND, width, height, color).setOrigin(0, 1);
+      shape.setScrollFactor(factor, 1).setAlpha(alpha).setDepth(DEPTH[name]);
     }
   }
 
-  // Lớp giữa: nhà + đèn lồng
-  createMidLayer() {
-    for (let i = 0; i * 300 < layerWidth(0.5); i++) {
-      const x = i * 300 + 30;
-      const h = 160 + (i % 2) * 70;
-      this.box(x, GROUND_Y, 210, h, 0x8a2b36, 0.5);
-      this.box(x + 80, GROUND_Y - 50, 50, 65, COLORS.lamp, 0.5);
-      this.box(x + 240, GROUND_Y - h, 30, 44, COLORS.red, 0.5);
-    }
+  addGround() {
+    const { visible, alpha, color } = LAYERS.ground;
+    if (!visible) return;
+    this.add
+      .rectangle(0, GROUND, WORLD_WIDTH, GAME_HEIGHT - GROUND, color, alpha)
+      .setOrigin(0)
+      .setDepth(DEPTH.ground);
   }
 
-  // Lớp gần: nền đất + cổng cưới
-  createNearLayer() {
-    this.add.rectangle(0, GROUND_Y, WORLD_WIDTH, GAME_HEIGHT - GROUND_Y, 0x6e1423).setOrigin(0);
-    this.add.rectangle(0, GROUND_Y, WORLD_WIDTH, 10, COLORS.gold).setOrigin(0);
-
-    const gateX = GATE_CENTER_X - 210;
-    this.box(gateX, GROUND_Y, 60, 330, COLORS.red);
-    this.box(gateX + 360, GROUND_Y, 60, 330, COLORS.red);
-    this.box(gateX - 30, GROUND_Y - 330, 480, 80, COLORS.red).setStrokeStyle(8, COLORS.gold);
-  }
-
-  /** Hình chữ nhật đứng trên đường `bottom`. */
-  box(x, bottom, w, h, color, scrollFactor = 1) {
-    return this.add.rectangle(x, bottom, w, h, color).setOrigin(0, 1).setScrollFactor(scrollFactor, 1);
-  }
-
-  addLabel(y, text, size) {
-    const label = this.add
-      .text(0, y, text, {
+  addDebug() {
+    this.add.rectangle(0, GROUND, WORLD_WIDTH, 4, 0xff0000).setOrigin(0, 0.5).setDepth(DEPTH.debug);
+    this.add
+      .text(16, 16, `GROUND_Y=${GROUND_Y.Gate} (${GROUND}px) · code: ${state.code ?? '-'}`, {
         fontFamily: 'system-ui, sans-serif',
-        fontSize: `${size}px`,
-        color: '#FFFFFF',
+        fontSize: '22px',
+        color: `#${COLORS.white.toString(16)}`,
       })
-      .setOrigin(0.5)
-      .setScrollFactor(0);
-    this.labels.push(label);
+      .setScrollFactor(0)
+      .setDepth(DEPTH.debug);
   }
 }

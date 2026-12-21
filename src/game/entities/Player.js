@@ -1,6 +1,7 @@
 import Actor from './Actor.js';
+import { ACTORS } from '../config.js';
 
-const MAX_SPEED = 320; // px/giây
+export const MAX_SPEED = 320; // px/giây
 const ACCEL = 1400;
 const DECEL = 1800;
 
@@ -9,10 +10,8 @@ export default class Player extends Actor {
     super(scene, x, y, {
       idleKey: `guest_${gender}_idle`,
       walkKey: `guest_${gender}_walk`,
-      height: 220,
       placeholderWidth: 110,
-      shadowWidth: 110,
-      step: 180,
+      style: ACTORS.player,
     });
     this.minX = minX;
     this.maxX = maxX;
@@ -34,8 +33,6 @@ export default class Player extends Actor {
       this.facing = direction;
       this.face(direction);
     }
-    // Thả nút là về idle ngay, dù còn trượt một đoạn ngắn
-    this.setMoving(direction !== 0 && Math.abs(this.velocity) > 0);
-    this.updateShadow();
+    this.animate(dt, Math.abs(this.velocity) / MAX_SPEED);
   }
 }
