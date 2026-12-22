@@ -1,11 +1,12 @@
 {
   "scenes": {
     "Gate": {
+      "walk": { "startX": 360, "minX": 90, "maxX": 2000 },
       "triggers": [
-        { "id": "gate_door", "x": 640, "radius": 90, "label": "Mở cửa", "action": "enter" }
+        { "id": "gate_arch", "x": 1080, "radius": 150, "label": "Vào cổng", "action": "enter" }
       ],
       "mimiSpots": [
-        { "x": 810, "facing": -1, "radius": 100, "label": "Nói chuyện", "dialogId": "gate_intro" }
+        { "x": 860, "facing": -1, "radius": 90, "label": "Nói chuyện", "dialogId": "gate_intro" }
       ]
     }
   }

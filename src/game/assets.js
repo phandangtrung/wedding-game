@@ -1,6 +1,5 @@
 // Map key → file trong public/assets và preload theo scene.
 import { getGender } from '../state.js';
-import { GATE_DOOR_ASSET } from './config.js';
 
 const files = (folder, names) => Object.fromEntries(names.map((n) => [n, `assets/${folder}/${n}.webp`]));
 const layers = (name) => [`${name}_far`, `${name}_mid`, `${name}_near`];
@@ -22,7 +21,7 @@ export const ASSETS = {
   // Chưa có mimi_idle.webp: tạm dùng ảnh happy. Có file riêng thì sửa dòng này.
   mimi_idle: 'assets/characters/mimi_happy.webp',
   ...files('objects', [
-    'frame_small', 'frame_gold', 'key', 'gate_closed', 'gate_open', 'gate_door', 'boat', 'oar', 'ring',
+    'frame_small', 'frame_gold', 'key', 'gate_closed', 'gate_open', 'boat', 'oar', 'ring',
     ...TRAYS, 'tray_closed', 'lantern', 'song_hy', 'petal_red', 'petal_white',
   ]),
   ...files('photos', [...HALLWAY_PHOTOS, 'real_school', 'real_proposal']),
@@ -34,7 +33,7 @@ const actors = () => [...guest('idle', 'walk_1', 'walk_2', 'walk_3', 'walk_4'), 
 
 const SCENE_ORDER = ['Gate', 'School', 'Hallway', 'River', 'Ceremony', 'Stage'];
 const SCENE_ASSETS = {
-  Gate: () => [...layers('gate'), ...actors(), ...(GATE_DOOR_ASSET ? ['gate_door'] : [])],
+  Gate: () => [...layers('gate'), ...actors()],
   School: () => [...layers('school'), ...actors(), 'frame_gold', 'real_school'],
   Hallway: () => [...layers('hallway'), ...actors(), 'frame_small', ...HALLWAY_PHOTOS, 'key', 'gate_closed', 'gate_open'],
   River: () => [...layers('river'), ...actors(), ...guest('boat'), 'boat', 'oar', 'ring', 'real_proposal'],

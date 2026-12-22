@@ -10,6 +10,7 @@ export const COLORS = {
   gold: 0xe8b04b,
   lamp: 0xffd58a, // ánh đèn vàng ấm
   night: 0x2a0a12,
+  transparent: 0x00000000,
 };
 
 /** Đường mặt đất của từng scene, tỉ lệ theo chiều cao 720 (0 = đỉnh, 1 = đáy). */
@@ -25,8 +26,6 @@ export const GROUND_Y = {
 export const STEP_PX = 75; // đi đủ bấy nhiêu px thì sang frame kế (1→2→3→4→1)
 export const WALK_LIFT_PX = 2; // frame 2 và 4 nhấc lên (chỉ hiển thị, không đổi y vật lý)
 export const SPEED_BOOST = 0.1;
-/** Đặt true sau khi thêm public/assets/objects/gate_door.webp; false thì cửa Gate vẽ bằng placeholder. */
-export const GATE_DOOR_ASSET = false;
 
 /** Tinh chỉnh dáng đi. */
 export const ACTORS = {

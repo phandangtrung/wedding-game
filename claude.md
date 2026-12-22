@@ -40,7 +40,10 @@
 
 ## 6. Cốt truyện & Scenes
 Boot → Gate → School → Hallway → River → Ceremony → Stage
-- Gate (Mở đầu – Cổng hoa): cửa vào (nút "Mở cửa") + Mimi đứng gần cửa (nút "Nói chuyện") chào + hướng dẫn ▶.
+- Gate (Mở đầu – Cổng hoa): cổng vòm Song Hỷ CÓ SẴN trong ảnh gate_mid (không vẽ cửa riêng), nút "Vào cổng";
+ làm nổi bật bằng quầng sáng vàng nhịp thở sau lớp mid + mũi tên vàng nhún trong lòng vòm (ẩn khi đã tới).
+ Vào cổng → lòng vòm sáng bừng + fade sang School. Mimi đứng gần cổng (nút "Nói chuyện") chào + hướng dẫn ▶.
+ Chỉ đi được tới hơi quá cổng (walk.maxX) để khách không đi lạc.
 - School (Ch1 – 2017, sân trường hoa phượng): khung ảnh trên bảng đen → ảnh thật cấp 3,
  caption "2017: Ngày đầu tiên của câu chuyện."
 - Hallway (Ch2 – Cánh cổng thời gian): 4 tranh chibi trên tường (trigger photo);
@@ -68,6 +71,7 @@ Boot → Gate → School → Hallway → River → Ceremony → Stage
 - Nút nhạc "♪ Bật/Tắt" cạnh nút Xem thiệp; nút cách mép ≥ 24px + env(safe-area-inset-*).
 - Điểm tương tác trong story.json: scenes.<Scene>.triggers [{ id, x, radius, label, action }] và
  scenes.<Scene>.mimiSpots [{ x, facing, radius, label, dialogId }] (mỗi scene 1 Mimi, đứng yên).
+ scenes.<Scene>.walk { startX, minX, maxX }: vị trí xuất phát + vùng đi được, mỗi scene tự đặt (thiếu → mặc định).
  Helper: src/game/triggers.js (getSceneStory, findActive: chọn điểm gần nhất trong bán kính).
  Hallway/River/Ceremony/Stage: thêm mimiSpots khi làm scene (Hallway gần cổng/chìa khoá; River trên thuyền,
  truyền y sàn thuyền; Ceremony cạnh mâm quả; Stage cạnh sân khấu).
@@ -122,10 +126,11 @@ Scale theo chiều cao mục tiêu trong world (nhân vật ~220px), không ph�
 - objects/: frame_small (khung gỗ, tranh hành lang), frame_gold (khung vàng, bảng đen School), key,
  gate_closed, gate_open (cổng Hallway), boat, oar, ring,
  tray_closed (mâm phủ khăn), tray_trau_cau, tray_banh_phu_the, tray_tra_mut, tray_ruou (mâm đã mở),
- lantern, song_hy, petal_red, petal_white,
- gate_door (cửa vào scene Gate, chân cửa chạm đáy ảnh; thêm file rồi đặt GATE_DOOR_ASSET = true trong config.js).
- Chưa có file: boat, oar, tray_ruou, gate_door.
+ lantern, song_hy, petal_red, petal_white.
+ Chưa có file: boat, oar, tray_ruou.
 - backgrounds/: <scene>_far, <scene>_mid, <scene>_near với scene ∈ gate, school, hallway, river, ceremony;
+ gate: far = trời (parallax 0.2, lặp), mid = sân + cổng (scrollFactor 1, vẽ 1 lần, thế giới rộng bằng ảnh mid = 2160px,
+ cổng ở giữa ảnh → x 1080), near tắt.
  stage là 1 ảnh duy nhất (stage.webp).
 - audio/: bgm.mp3 (nhạc nền, tự đặt; chưa có thì không lỗi).
 - photos/: hallway_1..4 (tranh chibi: 1 ghế đá sân trường, 2 đi xe máy, 3 biển, 4 nấu ăn), real_school, real_proposal
@@ -165,7 +170,7 @@ Scale theo chiều cao mục tiêu trong world (nhân vật ~220px), không ph�
 ## Progress
 - [x] Step 1 – Khung Vite + Phaser, landscape cao 720 (rộng co giãn), rotate overlay, BootScene, GateScene parallax placeholder, state.js đọc code, wedding.json
 - [x] Step 2: UI v2: nút ◀ ▶ cartoon, nút tương tác pill có chữ (label từ story.json), "Xem thiệp ngay ›" + hộp xác nhận,
-    Mimi đứng yên tại mimiSpots (bỏ follow), nhạc nền + nút bật/tắt, cửa Gate (placeholder, chờ objects/gate_door.webp)
+    Mimi đứng yên tại mimiSpots (bỏ follow), nhạc nền + nút bật/tắt, cổng Gate dùng ảnh mid + highlight, walk bounds theo scene
 - [ ] Step 3 – DialogBox + template + story.json + TriggerSystem + PhotoViewer (Gate, School)
 - [ ] Step 4 – HallwayScene (tranh, chìa khoá, cổng, gợi ý)
 - [ ] Step 5 – RiverScene + CeremonyScene
