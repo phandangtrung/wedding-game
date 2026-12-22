@@ -4,6 +4,12 @@
   --gold: #e8b04b;
   --lamp: #ffd58a;
   --night: #2a0a12;
+  /* Bộ màu nút: trắng kem + hồng pastel + nâu ấm */
+  --cream: rgba(255, 248, 235, 0.85);
+  --cream-deep: rgba(255, 232, 212, 0.96);
+  --pink: #f4b8c5;
+  --pink-deep: #e98fa6;
+  --brown: #7a4a32;
 }
 
 * {
@@ -57,22 +63,24 @@ body {
 .ui-zone {
   position: absolute;
   display: flex;
-  gap: 12px;
+  align-items: center;
+  gap: 16px;
 }
 
 .ui-zone--bottom-left {
-  left: max(16px, env(safe-area-inset-left, 0px));
-  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  left: calc(24px + env(safe-area-inset-left, 0px));
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
 }
 
 .ui-zone--bottom-right {
-  right: max(16px, env(safe-area-inset-right, 0px));
-  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  right: calc(24px + env(safe-area-inset-right, 0px));
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
 }
 
 .ui-zone--top-right {
-  top: max(12px, env(safe-area-inset-top, 0px));
-  right: max(16px, env(safe-area-inset-right, 0px));
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  right: calc(24px + env(safe-area-inset-right, 0px));
+  gap: 8px;
 }
 /* Màn nhắc xoay ngang */
 #rotate {

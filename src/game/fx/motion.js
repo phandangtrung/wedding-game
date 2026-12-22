@@ -17,20 +17,6 @@ function cycle(scene, duration, apply) {
   });
 }
 
-/**
- * Đặt dáng đi theo pha (π = một chiều lên/xuống). level 0..1 là biên độ theo tốc độ.
- * Trả về độ nhấc chân 0..1 để co bóng.
- */
-export function walkPose(target, phase, level, { bobHeight, angle, scaleMin, scaleMax }) {
-  const k = amount(level);
-  const lift = (1 - Math.cos(phase)) / 2; // Sine.inOut, yoyo
-  const stretch = (1 - Math.cos(phase + Math.PI / 2)) / 2; // lệch pha với bob
-  target.y = -lift * bobHeight * k;
-  target.angle = Math.sin(phase / 2) * angle * k; // mỗi bước nghiêng một bên
-  target.scaleY = 1 + (scaleMin + (scaleMax - scaleMin) * stretch - 1) * k;
-  return lift * k;
-}
-
 /** Thở: scaleY 1 → 1.03. */
 export function idleBreath(scene, target, { scale = 0.03, duration = 1500 } = {}) {
   const { scaleY } = target;

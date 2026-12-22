@@ -11,7 +11,7 @@ const CLEAR = { r: 0, g: 0, b: 0, alpha: 0 };
 
 /** Các pose của cùng nhân vật dùng chung khung để đổi ảnh không bị lệch hay đổi cỡ. */
 const groupOf = (name) =>
-  name.match(/^(guest_(?:male|female))_(?:idle|walk)\./)?.[1] ??
+  name.match(/^(guest_(?:male|female))_(?:idle|walk(?:_\d)?)\./)?.[1] ??
   name.match(/^(mimi|groom|bride)_/)?.[1] ??
   name;
 

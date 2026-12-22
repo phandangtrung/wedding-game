@@ -21,27 +21,24 @@ export const GROUND_Y = {
   Ceremony: 0.86,
 };
 
+/** Walk 4 frame đổi theo quãng đường (px), không theo thời gian. */
+export const STEP_PX = 28; // đi đủ bấy nhiêu px thì sang frame kế (1→2→3→4→1)
+export const WALK_LIFT_PX = 2; // frame 2 và 4 nhấc lên (chỉ hiển thị, không đổi y vật lý)
+export const SPEED_BOOST = 0.1;
+/** Đặt true sau khi thêm public/assets/objects/gate_door.webp; false thì cửa Gate vẽ bằng placeholder. */
+export const GATE_DOOR_ASSET = false;
+
 /** Tinh chỉnh dáng đi. */
 export const ACTORS = {
   player: {
     height: 220, // chiều cao trong game (px)
     shadowWidth: 110,
-    bobHeight: 4, // nhún lên (px)
-    bobMs: 140, // thời gian một chiều lên hoặc xuống
-    angle: 2.5, // lắc ± độ
-    scaleMin: 0.97,
-    scaleMax: 1.02,
-    fadeMs: 120, // cross-fade idle ↔ walk
+    fadeMs: 120, // cross-fade khi đổi cảm xúc (walk/idle đổi ngay, không fade)
     shadowShrink: 0.15, // bóng co bao nhiêu khi nhún lên
   },
   mimi: {
     height: 120,
     shadowWidth: 70,
-    bobHeight: 4,
-    bobMs: 110,
-    angle: 2.5,
-    scaleMin: 0.97,
-    scaleMax: 1.02,
     fadeMs: 120,
     shadowShrink: 0.2,
   },

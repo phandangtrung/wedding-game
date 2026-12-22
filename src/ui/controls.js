@@ -1,5 +1,7 @@
 // Nút điều khiển DOM + phím tắt. Scene đọc controls.direction mỗi frame.
+// Nút tương tác là pill có chữ, label do scene truyền vào từ data.
 import { mountUI } from './overlay.js';
+import { showConfirm, isConfirmOpen } from './confirmDialog.js';
 import './controls.css';
 
 const held = { left: new Set(), right: new Set() }; // pointerId hoặc 'key' (multi-touch)
@@ -7,12 +9,28 @@ let locked = false;
 let onInteract = null;
 let onSkip = null;
 let buttons = null;
+let hideTimer = 0;
 
-function createButton(className, text, label, zone) {
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/** Mũi tên chevron bo tròn đầu nét; direction: -1 (trái) | 1 (phải). */
+function arrowIcon(direction) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', 'ctl__arrow');
+  const path = document.createElementNS(SVG_NS, 'path');
+  path.setAttribute('d', direction < 0 ? 'M14.5 5.5 8 12l6.5 6.5' : 'M9.5 5.5 16 12l-6.5 6.5');
+  svg.append(path);
+  return svg;
+}
+
+function createButton(className, content, label, zone) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = `ctl ${className}`;
-  button.textContent = text;
+  if (content instanceof Node) button.append(content);
+  else button.textContent = content;
   button.setAttribute('aria-label', label);
   // Chặn zoom, cuộn, long-press trên iOS
   button.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
@@ -54,10 +72,24 @@ function bindPress(button, event, action) {
   button.addEventListener('click', (e) => e.detail === 0 && action()); // Enter từ bàn phím
 }
 
-const interact = () => !locked && !buttons.interact.hidden && onInteract?.();
+const interact = () => !locked && onInteract?.();
+
+/** Nút Xem thiệp ngay: hỏi lại bằng hộp xác nhận, khoá di chuyển trong lúc hỏi. */
+async function askSkip() {
+  if (isConfirmOpen() || !onSkip) return;
+  const wasLocked = locked;
+  lockControls(true);
+  const yes = await showConfirm({
+    message: 'Bỏ qua câu chuyện và xem thiệp?',
+    confirmText: 'Xem thiệp',
+    cancelText: 'Chơi tiếp',
+  });
+  lockControls(wasLocked);
+  if (yes) onSkip?.();
+}
 
 function onKey(e) {
-  if (e.target.closest?.('input, textarea, select') || buttons.left.hidden) return;
+  if (isConfirmOpen() || e.target.closest?.('input, textarea, select') || buttons.left.hidden) return;
   const side = { ArrowLeft: 'left', ArrowRight: 'right' }[e.code];
   if (!side && e.code !== 'Space') return;
   e.preventDefault();
@@ -69,15 +101,15 @@ function onKey(e) {
 
 export function initControls() {
   buttons = {
-    left: createButton('ctl--round', '◀', 'Lùi', 'bottom-left'),
-    right: createButton('ctl--round', '▶', 'Tới', 'bottom-left'),
-    interact: createButton('ctl--round ctl--interact', '✋', 'Tương tác', 'bottom-right'),
-    skip: createButton('ctl--skip', 'Bỏ qua → Xem thiệp', 'Bỏ qua, xem thiệp', 'top-right'),
+    left: createButton('ctl--round', arrowIcon(-1), 'Lùi', 'bottom-left'),
+    right: createButton('ctl--round', arrowIcon(1), 'Tới', 'bottom-left'),
+    interact: createButton('ctl--pill ctl--interact', '', 'Tương tác', 'bottom-right'),
+    skip: createButton('ctl--pill ctl--skip', 'Xem thiệp ngay ›', 'Bỏ qua câu chuyện, xem thiệp', 'top-right'),
   };
   bindHold(buttons.left, 'left');
   bindHold(buttons.right, 'right');
   bindPress(buttons.interact, 'pointerdown', interact);
-  bindPress(buttons.skip, 'pointerup', () => onSkip?.());
+  bindPress(buttons.skip, 'pointerup', askSkip);
 
   window.addEventListener('keydown', onKey);
   window.addEventListener('keyup', onKey);
@@ -107,14 +139,25 @@ export const controls = {
     buttons.left.hidden = buttons.right.hidden = buttons.skip.hidden = true;
   },
 
-  showInteract(handler) {
+  showInteract(label, handler) {
+    const button = buttons.interact;
+    clearTimeout(hideTimer);
     onInteract = handler;
-    buttons.interact.hidden = false; // bỏ hidden là animation nảy chạy lại
+    button.textContent = label;
+    button.setAttribute('aria-label', label);
+    if (button.hidden) {
+      button.hidden = false;
+      void button.offsetWidth; // chốt trạng thái ẩn rồi mới thêm class để transition chạy
+    }
+    button.classList.add('is-visible');
   },
 
   hideInteract() {
+    const button = buttons.interact;
     onInteract = null;
-    buttons.interact.hidden = true;
+    button.classList.remove('is-visible');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => (button.hidden = true), 200); // đợi transition xong
   },
 
   releaseAll,

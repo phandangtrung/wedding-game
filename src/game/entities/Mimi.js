@@ -1,28 +1,26 @@
 import Actor from './Actor.js';
-import { MAX_SPEED } from './Player.js';
 import { ACTORS } from '../config.js';
 
-const FOLLOW_DISTANCE = 130;
+const TURN_DEAD_ZONE = 12; // px: guest đứng sát Mimi thì giữ hướng cũ, tránh lật qua lật lại
 const EMOTIONS = ['idle', 'happy', 'jump', 'surprised', 'cry', 'wave'];
 
 export default class Mimi extends Actor {
-  constructor(scene, player) {
-    super(scene, player.x - FOLLOW_DISTANCE, player.y, {
+  /** Mimi đứng yên tại x (không đi theo). y mặc định là mặt đất của guest; River truyền y của sàn thuyền. */
+  constructor(scene, player, x, { y = player.y, facing = 1 } = {}) {
+    super(scene, x, y, {
       idleKey: 'mimi_idle',
-      walkKey: 'mimi_walk',
+      walkPrefix: 'mimi_walk',
       placeholderWidth: 90,
       style: ACTORS.mimi,
     });
     this.player = player;
+    this.face(facing);
   }
 
-  update(dt) {
-    if (dt <= 0) return;
-    const target = this.player.x - this.player.facing * FOLLOW_DISTANCE;
-    const dx = (target - this.x) * (1 - Math.exp(-4 * dt)); // lerp không phụ thuộc FPS
-    this.x += dx;
-    this.face(this.player.facing);
-    this.animate(dt, Math.min(1, Math.abs(dx) / dt / MAX_SPEED));
+  /** Luôn quay mặt về phía guest. Idle thở nhẹ do Actor lo. */
+  update() {
+    const side = this.player.x - this.x;
+    if (Math.abs(side) > TURN_DEAD_ZONE) this.face(side > 0 ? 1 : -1);
   }
 
   /** name: idle | happy | jump | surprised | cry | wave. Thiếu ảnh thì giữ idle. */

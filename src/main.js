@@ -7,6 +7,7 @@ import StageScene from './game/scenes/StageScene.js';
 import { initOverlay } from './ui/overlay.js';
 import { initControls } from './ui/controls.js';
 import { initOrientation } from './ui/orientation.js';
+import { initAudio } from './ui/audio.js';
 import './ui/ui.css';
 
 const game = new Phaser.Game({
@@ -23,6 +24,7 @@ const game = new Phaser.Game({
 });
 
 initOverlay(game);
+initAudio(); // trước initControls để nút nhạc nằm bên trái nút Xem thiệp
 initControls();
 initResponsive(game);
 initOrientation(game);
