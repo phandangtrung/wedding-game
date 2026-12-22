@@ -1,0 +1,196 @@
+/* DialogBox + PhotoViewer – cùng bộ màu với nút: trắng kem, viền hồng pastel, chữ nâu ấm */
+
+/* ---------- DialogBox ---------- */
+.dialog-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 calc(24px + env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px))
+    calc(24px + env(safe-area-inset-left, 0px));
+  cursor: pointer;
+}
+
+.dialog-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: min(880px, 100%);
+  min-height: 132px;
+  padding: 18px 56px 18px 18px;
+  border: 3px solid var(--pink);
+  border-radius: 28px;
+  background: rgba(255, 248, 235, 0.96);
+  box-shadow: 0 10px 28px rgba(42, 10, 18, 0.35);
+  color: var(--brown);
+  animation: dialog-pop 200ms ease-out;
+}
+
+.dialog-box.is-closing {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease;
+}
+
+.dialog-box__avatar {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  border: 3px solid var(--pink);
+  border-radius: 50%;
+  background: #fff;
+  object-fit: cover;
+}
+
+.dialog-box__avatar[hidden] {
+  display: none;
+}
+
+.dialog-box__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.dialog-box__name {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 3px 14px;
+  border-radius: 999px;
+  background: var(--pink);
+  font: 800 16px/1.3 ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.dialog-box__name[hidden] {
+  display: none;
+}
+
+.dialog-box__text {
+  min-height: 2.7em; /* giữ chiều cao 2 dòng để hộp không nhảy khi chữ chạy */
+  font: 600 21px/1.35 ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  white-space: pre-line;
+}
+
+.dialog-box__next {
+  position: absolute;
+  right: 22px;
+  bottom: 14px;
+  color: var(--pink-deep);
+  font-size: 18px;
+  animation: dialog-next 0.9s ease-in-out infinite;
+}
+
+.dialog-box__next[hidden] {
+  display: none;
+}
+
+/* "Bỏ qua ›" nằm trên mép hộp thoại, góc phải (chỉ hiện với đoạn đã xem) */
+.dialog-box__skip {
+  position: absolute;
+  top: -18px;
+  right: 22px;
+}
+
+.dialog-box__skip[hidden] {
+  display: none;
+}
+
+@keyframes dialog-next {
+  0%,
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 0.35;
+    transform: translateY(4px);
+  }
+}
+
+/* ---------- PhotoViewer ---------- */
+.photo-viewer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  background: rgba(42, 10, 18, 0);
+  cursor: pointer;
+  transition: background-color 300ms ease;
+}
+
+.photo-viewer.is-open {
+  background: rgba(42, 10, 18, 0.72);
+}
+
+.photo-viewer__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 16px;
+  border: 4px solid var(--gold);
+  border-radius: 10px;
+  background: #fffaf0;
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.6),
+    0 18px 40px rgba(0, 0, 0, 0.45);
+  transform-origin: center;
+}
+
+.photo-viewer__frame {
+  --photo-size: min(56vh, 46vw);
+  display: grid;
+  place-items: center;
+  width: var(--photo-size);
+  height: var(--photo-size);
+  overflow: hidden;
+  border-radius: 4px;
+  background: #f3e6d0;
+}
+
+.photo-viewer__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-viewer__empty {
+  padding: 24px;
+  color: var(--brown);
+  font: 600 20px/1.4 ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  text-align: center;
+}
+
+.photo-viewer__caption {
+  max-width: min(56vh, 46vw);
+  color: var(--brown);
+  font: 700 26px/1.25 'Dancing Script', cursive; /* src/ui/fonts.js – đủ dấu tiếng Việt */
+  text-align: center;
+}
+
+.photo-viewer__hint {
+  color: rgba(255, 248, 235, 0.8);
+  font: 600 14px/1 ui-rounded, system-ui, sans-serif;
+  opacity: 0;
+  transition: opacity 300ms ease 300ms;
+}
+
+.photo-viewer.is-open .photo-viewer__hint {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog-box,
+  .dialog-box__next {
+    animation: none;
+  }
+}

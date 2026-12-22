@@ -25,15 +25,16 @@
 - URL: `?code=<INVITE_CODE>` (mã ngẫu nhiên ≥ 8 ký tự, không chứa tên).
 - Apps Script trả về: { name, gender, honorific, side, status }.
  - gender (male/female) → ép sprite nhân vật khách.
- - honorific (anh/chị/cô/chú/bạn) → {xung}; {Xung} = viết hoa chữ đầu.
+ - honorific (anh/chị/cô/chú) → {xung}; {Xung} = viết hoa chữ đầu. Thiếu hoặc "bạn" → anh/chị theo gender.
  - side (nha_trai/nha_gai) → thông tin tiệc hiển thị ở sân khấu.
  - status (pending/joined).
-- Không có code/code sai: vẫn chơi được, honorific "bạn", gender mặc định, ẩn nút Tham gia,
+- Không có code/code sai: vẫn chơi được, xưng anh/chị theo gender (mặc định male → anh), ẩn nút Tham gia,
  hiện "Vui lòng mở bằng link mời riêng".
-- Template thoại: {name}, {xung}, {Xung}, {groom}, {bride}.
+- Template thoại: {name}, {xung}, {Xung}, {groom}, {bride} (src/game/template.js, getGuest() trong state.js;
+ {name} rỗng thì tự gọn dấu cách). Dev thử: ?name=Lan&honorific=chị&gender=female (bản build bỏ qua).
 
 ## 5. Nhân vật
-- Mimi: mèo trắng mũm mĩm, KHÔNG phụ kiện, xưng "em", gọi khách bằng {xung}.
+- Mimi: mèo trắng mũm mĩm, KHÔNG phụ kiện, LUÔN xưng "em", gọi khách bằng {xung} (anh/chị/cô/chú, không dùng "bạn").
  Emotions: happy, jump, surprised, cry, wave (+ walk nếu có, avatar cho dialog).
 - Khách: nam/nữ trung tính; idle + walk 4 frame + ngồi trong thuyền.
 - Trung (vest đen, nơ đỏ) & Thuý (váy cưới trắng, voan, hoa hồng đỏ): idle, wave, big_smile; đôi: couple_wave, couple_pose.
@@ -42,10 +43,19 @@
 Boot → Gate → School → Hallway → River → Ceremony → Stage
 - Gate (Mở đầu – Cổng hoa): cổng vòm Song Hỷ CÓ SẴN trong ảnh gate_mid (không vẽ cửa riêng), nút "Vào cổng";
  làm nổi bật bằng quầng sáng vàng nhịp thở sau lớp mid + mũi tên vàng nhún trong lòng vòm (ẩn khi đã tới).
+ Mimi ở x 720 (bên trái, vùng nói chuyện không chồng lên vùng cổng).
+ Chưa nói chuyện với Mimi: sau 5–10s Mimi kêu "meo" 1 lần (mỗi scene) + vẫy tay làm gợi ý.
  Vào cổng → lòng vòm sáng bừng + fade sang School. Mimi đứng gần cổng (nút "Nói chuyện") chào + hướng dẫn ▶.
+ BẮT BUỘC nói chuyện xong với Mimi mới vào cổng được (requires: ["mimi"]); mũi tên trên đầu Mimi
+ tới khi đã/đang nói chuyện, sau đó mũi tên chuyển sang cổng.
  Chỉ đi được tới hơi quá cổng (walk.maxX) để khách không đi lạc.
 - School (Ch1 – 2017, sân trường hoa phượng): khung ảnh trên bảng đen → ảnh thật cấp 3,
  caption "2017: Ngày đầu tiên của câu chuyện."
+ Ảnh nền không có bảng: bảng nhỏ dễ thương vẽ bằng code (SchoolScene): giá chữ A, khung gỗ viền nâu, dây cờ,
+ nét phấn "2017" ♡ ✿, ảnh polaroid nghiêng dán băng keo hồng (real_school cắt vuông; chưa có thì tim phấn).
+ Nền: hoa phượng rơi chậm, thưa (14 cánh, fallingPetals trong fx/particles.js).
+ Xong ảnh + thoại mà lối hành lang khuất màn hình → mũi tên ở mép phải chỉ sang phải; thấy lối vào thì ẩn.
+ Chuỗi: Mimi (x 680) → bảng (x 1080, "Xem ảnh", zoom từ khung) → thoại sau ảnh → lối "Vào hành lang" (x 1900).
 - Hallway (Ch2 – Cánh cổng thời gian): 4 tranh chibi trên tường (trigger photo);
  cổng khoá cuối hành lang; chìa khoá phía SAU điểm xuất phát (bên trái), phát sáng + nảy;
  gợi ý: mũi tên ◀ nhấp nháy, sau 10s Mimi nhắc "Lùi lại chút nữa nè {xung}!";
@@ -58,6 +68,8 @@ Boot → Gate → School → Hallway → River → Ceremony → Stage
  (trầu cau, bánh phu thê, trà mứt, rượu) – ✋ mở khăn + câu thoại; KHÔNG bắt buộc mở hết.
 - Stage (Kết – Sân khấu cưới): phông nền hiển thị thông tin tiệc theo side;
  Trung & Thuý vẫy tay; nút "Tham gia" → RSVP popup.
+ Mở bằng "Xem thiệp ngay": scene đang chơi sleep() (giữ vị trí + tiến trình), Stage launch({ returnTo });
+ nút "‹ Quay lại câu chuyện" (góc trái trên) → wake scene cũ, stop Stage. Đi hết truyện tới Stage thì không có nút này.
 - Toàn bộ thoại/trigger nằm trong src/data/story.json (data-driven).
 
 ## 7. Điều khiển & UI (DOM overlay)
@@ -69,20 +81,46 @@ Boot → Gate → School → Hallway → River → Ceremony → Stage
 - "Xem thiệp ngay ›" (pill nhỏ, nhạt) góc phải trên → hộp xác nhận "Bỏ qua câu chuyện và xem thiệp?"
  ["Xem thiệp" / "Chơi tiếp"] (src/ui/confirmDialog.js, không dùng window.confirm).
 - Nút nhạc "♪ Bật/Tắt" cạnh nút Xem thiệp; nút cách mép ≥ 24px + env(safe-area-inset-*).
-- Điểm tương tác trong story.json: scenes.<Scene>.triggers [{ id, x, radius, label, action }] và
- scenes.<Scene>.mimiSpots [{ x, facing, radius, label, dialogId }] (mỗi scene 1 Mimi, đứng yên).
- scenes.<Scene>.walk { startX, minX, maxX }: vị trí xuất phát + vùng đi được, mỗi scene tự đặt (thiếu → mặc định).
- Helper: src/game/triggers.js (getSceneStory, findActive: chọn điểm gần nhất trong bán kính).
+- story.json:
+ - speakers { mimi: { name, avatar: <asset key> } }; dialogs { <dialogId>: [{ speaker, emotion, text }] }
+ (emotion đổi texture Mimi theo từng câu, đọc xong về idle).
+ - scenes.<Scene>.triggers [{ id, x, radius, label, action, requires?, arrowY?, ... }]
+ action: "dialog" (dialogId) | "photo" (photo: asset key, caption, afterDialog?) | "enter" (next: scene kế).
+ - scenes.<Scene>.mimiSpots [{ x, facing, radius, label, dialogId }] (mỗi scene 1 Mimi, đứng yên; id luôn là "mimi",
+ mũi tên mặc định trên đầu).
+ - requires: [id...] – chỉ tương tác được khi các điểm đó đã xong. arrowY: độ cao mũi tên chỉ đường tính từ mặt đất;
+ mũi tên (chỉ tam giác vàng viền nâu, không quầng) hiện khi đã mở khoá + chưa xong, ẩn khi đang thoại/xem ảnh;
+ trigger thường còn ẩn khi đã đứng tới.
+ edgeArrow (mặc định true): điểm đang được chỉ đường mà khuất khỏi khung nhìn → mũi tên cùng kiểu nằm ngang
+ sát mép trái/phải màn hình (scrollFactor 0), nhún theo hướng cần đi; điểm vào màn hình thì ẩn.
+ - scenes.<Scene>.walk { startX, minX, maxX }: vị trí xuất phát + vùng đi được, mỗi scene tự đặt (thiếu → mặc định).
+- Code: src/game/scenes/StoryScene.js (lớp chung: nền, guest, Mimi, thoại, ảnh, goNext, xem thiệp/quay lại, debug),
+ src/game/TriggerSystem.js (điểm gần nhất, requires, mũi tên, nút pill), src/game/triggers.js (getSceneStory, getDialog,
+ findActive). Scene con chỉ thêm phần riêng: createBehindMid / createProps / onFocus / handleAction.
  Hallway/River/Ceremony/Stage: thêm mimiSpots khi làm scene (Hallway gần cổng/chìa khoá; River trên thuyền,
  truyền y sàn thuyền; Ceremony cạnh mâm quả; Stage cạnh sân khấu).
-- Nhạc nền: src/ui/audio.js, public/assets/audio/bgm.mp3 (thiếu file thì ẩn nút, không lỗi), loop, volume 0.4,
+- Nhạc nền: src/ui/audio.js, dò lần lượt public/assets/audio/bgm.mp3 (bài tự đặt) → bgm.m4a (hộp nhạc tự soạn,
+ tạo bằng `npm run make-bgm`, cần afconvert của macOS); kiểm tra content-type audio/* vì Vite dev trả index.html
+ cho file thiếu. Không có file nhạc thì chỉ còn hiệu ứng, không lỗi. Loop, volume 0.2,
  fade-in 1s, chỉ phát sau lần chạm/nhấn đầu tiên, bật/tắt lưu localStorage 'wedding.bgm',
  tạm dừng khi tab ẩn, không restart khi đổi scene (thẻ Audio nằm ngoài Phaser).
+- Hiệu ứng âm thanh: src/ui/sfx.js, playSfx(name) – tổng hợp bằng Web Audio (dùng chung AudioContext với nhạc nền),
+ nút ♪ Tắt là tắt HẾT (nhạc + hiệu ứng). step (bước chân, mỗi frame chạm đất walk_1/walk_3, 0.45),
+ type (gõ chữ, cách 1 ký tự, 0.22), interact (bấm nút pill, "pi-póp", 0.55), meow (mèo con tổng hợp, 1.3).
+ Mức đã đo (OfflineAudioContext): nhạc ×0.2 rms -31 dBFS; step/type ~-28; interact -19; meow -17.
+ Hiệu ứng đi qua DynamicsCompressor chung để không vỡ tiếng khi chồng nhau.
+ Có file public/assets/audio/sfx_<name>.mp3|m4a|wav thì dùng file thay bản tổng hợp.
 - Chặn zoom/scroll/long-press. Desktop test: ←/→/Space.
 - lockControls(true/false) khi đang thoại.
-- DialogBox: avatar, tên, text chạy từng chữ, chạm để tiếp/skip, ▼ nhấp nháy.
-- PhotoViewer: zoom từ vật thể ra giữa màn hình + caption.
+- DialogBox (src/ui/DialogBox.js): avatar, tên, text chạy từng chữ, chạm bất kỳ đâu / Space / Enter để tiếp/skip,
+ ▼ nhấp nháy. Không bấm: tự sang câu kế sau 2.2s + 45ms/ký tự (tối đa 7s), câu cuối tự đóng.
+ Đoạn đã đọc hết lưu localStorage 'wedding.seenDialogs' → lần sau có nút "Bỏ qua ›" trên mép hộp thoại. Khi thoại/xem ảnh: #ui.is-modal ẩn ◀ ▶ + nút pill (Xem thiệp, nhạc vẫn dùng được).
+- PhotoViewer (src/ui/PhotoViewer.js): zoom từ vật thể ra giữa màn hình + caption chữ viết tay; chạm/Space/Esc đóng
+ (thu về chỗ cũ). Thiếu ảnh → thẻ "Ảnh đang được cập nhật 💌".
 - Màu: đỏ #C8102E, trắng #FFFFFF, vàng ánh kim #E8B04B, ánh đèn vàng ấm.
+- Font viết tay: Dancing Script 700 (@fontsource/dancing-script, đủ dấu tiếng Việt, tự host), khai báo ở src/ui/fonts.js
+ (HANDWRITING). Dùng cho caption ảnh, chữ phấn, câu cầu hôn River. KHÔNG dùng Segoe Script / Bradley Hand…
+ (thiếu glyph tiếng Việt → chữ có dấu bị lẫn font). Chữ trong canvas Phaser: BootScene chờ loadFonts() trước khi vào Gate.
 
 ## 8. Animation (KHÔNG spritesheet frame-by-frame)
 - Nhân vật: setOrigin(0.5, 1).
@@ -92,12 +130,14 @@ Boot → Gate → School → Hallway → River → Ceremony → Stage
  Thiếu frame walk → frame đó dùng ảnh idle. Logic ở Actor.animate (dùng chung guest + Mimi).
  - Idle = breathing scaleY 1→1.03 (1.5s). flipX khi lùi. Bóng ellipse dưới chân co theo bob.
  - Tăng/giảm tốc mượt.
-- Mimi: ĐỨNG YÊN tại mimiSpots (không follow), luôn quay mặt về phía guest (flipX), idle thở nhẹ, đổi texture theo `emotion`.
+- Mimi: ĐỨNG YÊN tại mimiSpots (không follow), layer luôn DƯỚI guest (depth actors - 1), luôn quay mặt về phía guest (flipX), idle thở nhẹ, đổi texture theo `emotion`.
  Walk frame của Mimi vẫn preload (dành cho sau này).
 - Vật tương tác: pulse 1→1.08 + glow vàng + sparkle khi lại gần.
 - Chìa khoá: bounce; nhặt → bay vòng cung lên HUD. Cổng: rung khi khoá, mở → ảnh gate_open + flash.
 - Mâm: khăn trượt lên + fade, đổi texture mở, nảy + hạt vàng. Đèn lồng: sway ±5° lệch pha.
 - Particles: sparkle, petals (rơi sin), fireworks, tears, ripple. Tối đa ~60–80 hạt.
+ Đã có: fallingPetals (cánh phượng hình thìa có móng vàng, mép nhăn – vẽ canvas 44×32, 3 sắc đỏ cam + cánh cờ
+ vàng chấm đỏ hiếm; rơi 16–30px/s, đung đưa + lật cánh).
 - River:
  - Thuyền cố định giữa màn hình, thế giới trôi ngược.
  - Parallax: núi xa 0.1x, vách đá 0.4x, nước 1x (TileSprite).
@@ -123,7 +163,7 @@ Scale theo chiều cao mục tiêu trong world (nhân vật ~220px), không ph�
  (chưa có mimi_idle: key mimi_idle tạm trỏ tới mimi_happy trong assets.js)
  (walk_1..4: cùng canvas, đã căn đáy; 1 = contact phải, 2 = passing, 3 = contact trái, 4 = passing.
  File *_walk.webp không đánh số là bản cũ, không dùng. Chạy `npm run trim-assets` nếu frame còn viền trong suốt thừa.)
-- objects/: frame_small (khung gỗ, tranh hành lang), frame_gold (khung vàng, bảng đen School), key,
+- objects/: frame_small (khung gỗ, tranh hành lang), frame_gold (khung vàng, chưa dùng), key,
  gate_closed, gate_open (cổng Hallway), boat, oar, ring,
  tray_closed (mâm phủ khăn), tray_trau_cau, tray_banh_phu_the, tray_tra_mut, tray_ruou (mâm đã mở),
  lantern, song_hy, petal_red, petal_white.
@@ -132,7 +172,8 @@ Scale theo chiều cao mục tiêu trong world (nhân vật ~220px), không ph�
  gate: far = trời (parallax 0.2, lặp), mid = sân + cổng (scrollFactor 1, vẽ 1 lần, thế giới rộng bằng ảnh mid = 2160px,
  cổng ở giữa ảnh → x 1080), near tắt.
  stage là 1 ảnh duy nhất (stage.webp).
-- audio/: bgm.mp3 (nhạc nền, tự đặt; chưa có thì không lỗi).
+- audio/: bgm.m4a (đã có, tự tạo), bgm.mp3 (tuỳ chọn: bài bạn muốn dùng, được ưu tiên),
+ sfx_meow / sfx_step / sfx_type / sfx_interact (.mp3|.m4a|.wav, tuỳ chọn – thay bản tổng hợp).
 - photos/: hallway_1..4 (tranh chibi: 1 ghế đá sân trường, 2 đi xe máy, 3 biển, 4 nấu ăn), real_school, real_proposal
  (chưa có real_school, real_proposal).
 (Danh sách thực tế: xem assets-manifest.txt)
@@ -171,7 +212,10 @@ Scale theo chiều cao mục tiêu trong world (nhân vật ~220px), không ph�
 - [x] Step 1 – Khung Vite + Phaser, landscape cao 720 (rộng co giãn), rotate overlay, BootScene, GateScene parallax placeholder, state.js đọc code, wedding.json
 - [x] Step 2: UI v2: nút ◀ ▶ cartoon, nút tương tác pill có chữ (label từ story.json), "Xem thiệp ngay ›" + hộp xác nhận,
     Mimi đứng yên tại mimiSpots (bỏ follow), nhạc nền + nút bật/tắt, cổng Gate dùng ảnh mid + highlight, walk bounds theo scene
-- [ ] Step 3 – DialogBox + template + story.json + TriggerSystem + PhotoViewer (Gate, School)
+- [x] Step 3 – DialogBox + template + story.json + TriggerSystem + PhotoViewer (Gate, School);
+    Gate bắt buộc nói chuyện Mimi trước, mũi tên trên đầu Mimi; Stage có nút quay lại màn chơi đang dở;
+    thoại tự chuyển + nút Bỏ qua, bảng School polaroid, hoa phượng rơi, nhạc nền bgm.m4a;
+    hiệu ứng âm thanh (bước chân, gõ chữ, nút, mèo gợi ý) chung nút tắt; mũi tên mép màn hình; xưng anh/chị theo giới tính
 - [ ] Step 4 – HallwayScene (tranh, chìa khoá, cổng, gợi ý)
 - [ ] Step 5 – RiverScene + CeremonyScene
 - [ ] Step 6 – Apps Script + api.js

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { COLORS, BASE_WIDTH, GAME_HEIGHT } from '../config.js';
 import { preloadScene } from '../assets.js';
+import { loadFonts } from '../../ui/fonts.js';
 
 const MIN_MS = 700; // giữ loading bar đủ lâu để không bị chớp
 
@@ -19,12 +20,13 @@ export default class BootScene extends Phaser.Scene {
 
   create() {
     const wait = Math.max(0, MIN_MS - (performance.now() - this.startedAt));
+    const fonts = loadFonts(); // chữ viết tay trong canvas (bảng School) cần font sẵn trước khi vẽ
     this.tweens.addCounter({
       from: this.progress,
       to: 1,
       duration: wait,
       onUpdate: (tween) => this.drawBar(tween.getValue()),
-      onComplete: () => this.scene.start('Gate'),
+      onComplete: () => fonts.then(() => this.scene.start('Gate')),
     });
   }
 

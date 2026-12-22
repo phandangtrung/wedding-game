@@ -82,6 +82,33 @@ body {
   right: calc(24px + env(safe-area-inset-right, 0px));
   gap: 8px;
 }
+
+.ui-zone--top-left {
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  left: calc(24px + env(safe-area-inset-left, 0px));
+}
+
+/* Đang thoại / xem ảnh: ẩn nút đi + nút tương tác (nút Xem thiệp, nhạc vẫn dùng được) */
+.ui-zone--bottom-left,
+.ui-zone--bottom-right {
+  transition: opacity 200ms ease;
+}
+
+#ui.is-modal .ui-zone--bottom-left,
+#ui.is-modal .ui-zone--bottom-right {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#ui.is-modal .ui-zone--bottom-left > *,
+#ui.is-modal .ui-zone--bottom-right > * {
+  pointer-events: none;
+}
+
+/* Scene đang ngủ (đang xem thiệp): giấu thoại/ảnh dở dang, quay lại thì hiện tiếp */
+#ui.is-suspended .story-layer {
+  display: none;
+}
 /* Màn nhắc xoay ngang */
 #rotate {
   position: fixed;

@@ -105,6 +105,7 @@ export default class Actor extends Phaser.GameObjects.Container {
 
   /** Hiện frame hiện tại; frame 2 và 4 (index lẻ) nhấc lên WALK_LIFT_PX, chỉ phần hiển thị. */
   showWalkFrame() {
+    if (this.frame % 2 === 0) this.onStep?.(); // frame 1 và 3 = chân chạm đất
     const lifted = this.frame % 2 === 1 && !reducedMotion();
     this.showTexture(this.walkKeys[this.frame], true);
     this.body2d.y = lifted ? -WALK_LIFT_PX : 0;

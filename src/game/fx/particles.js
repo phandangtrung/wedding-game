@@ -1,0 +1,153 @@
+// Hạt trang trí nhẹ, tự vẽ texture bằng code (không cần file ảnh).
+import { reducedMotion } from './motion.js';
+
+const rand = (min, max) => min + Math.random() * (max - min);
+
+/**
+ * Kiểu cánh phượng. Cánh phượng thật: phiến rộng tròn, mép gợn sóng, thắt lại thành cuống (móng) vàng.
+ * Mỗi hoa có 1 cánh "cờ" vàng kem lốm đốm đỏ → thỉnh thoảng mới rơi (weight nhỏ).
+ */
+const PETAL_STYLES = [
+  { name: 'red', claw: '#f6c445', mid: '#ef5a2a', edge: '#d9311f', weight: 4 },
+  { name: 'orange', claw: '#f8d05a', mid: '#f57a35', edge: '#e2482a', weight: 3 },
+  { name: 'deep', claw: '#f2b43c', mid: '#e0402a', edge: '#c22a1c', weight: 3 },
+  { name: 'flag', claw: '#f7d870', mid: '#fdf0c4', edge: '#f6d36b', weight: 1, speckles: true },
+];
+const PETAL_W = 44; // vẽ to rồi thu nhỏ khi hiển thị cho nét mềm
+const PETAL_H = 32;
+
+/** Vẽ một cánh lên canvas (chỉ một lần mỗi kiểu). */
+function petalTexture(scene, style) {
+  const key = `fx_phuong_${style.name}`;
+  if (scene.textures.exists(key)) return key;
+  const texture = scene.textures.createCanvas(key, PETAL_W, PETAL_H);
+  const ctx = texture.context;
+  const cy = PETAL_H / 2;
+  const cx = 30; // tâm phiến cánh (bên phải); bên trái là móng thon dài
+  const r = 12.5;
+  const edgePoint = (deg) => {
+    const a = (deg * Math.PI) / 180;
+    const crinkle = 1 + 0.04 * Math.sin(a * 5 + 0.6) + 0.025 * Math.sin(a * 11); // mép nhăn nhẹ, không đều
+    return [cx + r * 1.05 * crinkle * Math.cos(a), cy + r * crinkle * Math.sin(a)];
+  };
+
+  // Viền: móng (cuống) thon dài → phiến tròn hình thìa
+  const [topX, topY] = edgePoint(-150);
+  const [botX, botY] = edgePoint(150);
+  ctx.beginPath();
+  ctx.moveTo(1, cy - 0.8);
+  ctx.quadraticCurveTo(12, cy - 1.6, topX, topY);
+  for (let deg = -146; deg <= 146; deg += 4) ctx.lineTo(...edgePoint(deg));
+  ctx.lineTo(botX, botY);
+  ctx.quadraticCurveTo(12, cy + 1.6, 1, cy + 0.8);
+  ctx.closePath();
+  const fill = ctx.createLinearGradient(1, cy, PETAL_W - 1, cy);
+  fill.addColorStop(0, style.claw);
+  fill.addColorStop(0.38, style.mid);
+  fill.addColorStop(1, style.edge);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+
+  // Vài gân mảnh, mờ (nhiều quá sẽ giống vỏ sò)
+  ctx.strokeStyle = style.speckles ? 'rgba(200, 60, 40, 0.3)' : 'rgba(130, 20, 10, 0.14)';
+  ctx.lineWidth = 0.7;
+  for (const deg of [-55, 0, 55]) {
+    const [ex, ey] = edgePoint(deg);
+    ctx.beginPath();
+    ctx.moveTo(14, cy);
+    ctx.quadraticCurveTo(cx, cy + (ey - cy) * 0.3, ex - 2, ey);
+    ctx.stroke();
+  }
+  // Cánh cờ: chấm đỏ
+  if (style.speckles) {
+    ctx.fillStyle = 'rgba(214, 48, 31, 0.75)';
+    for (let i = 0; i < 9; i += 1) {
+      ctx.beginPath();
+      ctx.arc(19 + Math.random() * 14, cy + (Math.random() - 0.5) * 14, 0.9 + Math.random() * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  // Ánh sáng mềm
+  const shine = ctx.createRadialGradient(28, cy - 4, 1, 28, cy - 4, 11);
+  shine.addColorStop(0, 'rgba(255, 255, 255, 0.35)');
+  shine.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = shine;
+  ctx.fillRect(0, 0, PETAL_W, PETAL_H);
+  ctx.restore();
+
+  // Viền mảnh
+  ctx.strokeStyle = 'rgba(120, 25, 12, 0.35)';
+  ctx.lineWidth = 0.8;
+  ctx.stroke();
+  texture.refresh();
+  return key;
+}
+
+function pickStyle() {
+  const total = PETAL_STYLES.reduce((sum, s) => sum + s.weight, 0);
+  let r = Math.random() * total;
+  return PETAL_STYLES.find((s) => (r -= s.weight) < 0) ?? PETAL_STYLES[0];
+}
+
+/**
+ * Hoa phượng rơi chậm trong khung nhìn camera, rơi tới mặt đất thì mờ dần rồi bay lại từ trên.
+ * Trả về { destroy() }. Tôn trọng prefers-reduced-motion (không tạo hạt).
+ */
+export function fallingPetals(
+  scene,
+  { count = 14, depth = 1.5, ground, speed = [16, 30], alpha = 0.92 } = {},
+) {
+  if (reducedMotion()) return { destroy() {} };
+  PETAL_STYLES.forEach((style) => petalTexture(scene, style));
+  const camera = scene.cameras.main;
+  const bottom = ground ?? camera.height;
+
+  const spawn = (petal, anywhere) => {
+    const view = camera.worldView;
+    petal.baseX = rand(view.x - 80, view.x + view.width + 80);
+    petal.y = anywhere ? rand(-20, bottom - 40) : rand(-60, -20);
+    petal.fall = rand(...speed); // px/giây – chậm như slow motion
+    petal.swayAmp = rand(18, 42);
+    petal.swayFreq = rand(0.25, 0.45); // vòng/giây
+    petal.spin = rand(-40, 40); // độ/giây
+    petal.flipFreq = rand(0.3, 0.7); // lật mặt cánh (scaleX theo cos)
+    petal.phase = rand(0, Math.PI * 2);
+    petal.size = rand(0.48, 0.72); // texture vẽ to (44×32) → hiển thị ~21–32px
+    petal.age = 0;
+    petal.setTexture(`fx_phuong_${pickStyle().name}`).setAngle(rand(0, 360));
+    petal.setAlpha(anywhere ? alpha : 0);
+  };
+
+  const petals = Array.from({ length: count }, () => {
+    const petal = scene.add.image(0, 0, 'fx_phuong_red').setDepth(depth);
+    spawn(petal, true);
+    return petal;
+  });
+
+  const update = (time, delta) => {
+    const dt = Math.min(delta, 50) / 1000;
+    for (const p of petals) {
+      p.age += dt;
+      p.y += p.fall * dt;
+      const t = p.age * Math.PI * 2;
+      p.x = p.baseX + Math.sin(t * p.swayFreq + p.phase) * p.swayAmp;
+      p.angle += p.spin * dt;
+      p.setScale(p.size * Math.max(0.25, Math.abs(Math.cos(t * p.flipFreq + p.phase))), p.size);
+      if (p.y < 20) p.setAlpha(Math.min(alpha, p.alpha + dt * 1.5)); // hiện dần lúc mới rơi
+      if (p.y > bottom - 30) p.setAlpha(p.alpha - dt * 1.2); // chạm đất thì mờ dần
+      const view = camera.worldView;
+      const offscreen = p.baseX < view.x - 160 || p.baseX > view.x + view.width + 160;
+      if (p.alpha <= 0 || p.y > bottom + 10 || offscreen) spawn(p, false);
+    }
+  };
+
+  scene.events.on('update', update);
+  const destroy = () => {
+    scene.events.off('update', update);
+    petals.forEach((p) => p.destroy());
+  };
+  scene.events.once('shutdown', destroy);
+  return { destroy };
+}

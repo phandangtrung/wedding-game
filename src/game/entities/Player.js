@@ -1,5 +1,6 @@
 import Actor from './Actor.js';
 import { ACTORS, SPEED_BOOST } from '../config.js';
+import { playSfx } from '../../ui/sfx.js';
 
 export const MAX_SPEED = 320 * (1 + SPEED_BOOST); // px/giây
 const ACCEL = 1400;
@@ -17,6 +18,7 @@ export default class Player extends Actor {
     this.maxX = maxX;
     this.velocity = 0;
     this.facing = 1;
+    this.onStep = () => playSfx('step');
   }
 
   /** direction: -1 | 0 | 1, dt tính bằng giây. */

@@ -34,7 +34,7 @@ const actors = () => [...guest('idle', 'walk_1', 'walk_2', 'walk_3', 'walk_4'), 
 const SCENE_ORDER = ['Gate', 'School', 'Hallway', 'River', 'Ceremony', 'Stage'];
 const SCENE_ASSETS = {
   Gate: () => [...layers('gate'), ...actors()],
-  School: () => [...layers('school'), ...actors(), 'frame_gold', 'real_school'],
+  School: () => [...layers('school'), ...actors(), 'real_school'],
   Hallway: () => [...layers('hallway'), ...actors(), 'frame_small', ...HALLWAY_PHOTOS, 'key', 'gate_closed', 'gate_open'],
   River: () => [...layers('river'), ...actors(), ...guest('boat'), 'boat', 'oar', 'ring', 'real_proposal'],
   Ceremony: () => [

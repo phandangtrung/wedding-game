@@ -10,9 +10,11 @@
     "dev": "vite --host",
     "build": "vite build",
     "preview": "vite preview --host",
-    "trim-assets": "node scripts/trim-assets.mjs"
+    "trim-assets": "node scripts/trim-assets.mjs",
+    "make-bgm": "node scripts/make-bgm.mjs"
   },
   "dependencies": {
+    "@fontsource/dancing-script": "^5.3.1",
     "phaser": "^3.90.0"
   },
   "devDependencies": {

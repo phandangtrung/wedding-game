@@ -1,13 +1,72 @@
 {
+  "speakers": {
+    "mimi": { "name": "Mimi", "avatar": "mimi_avatar" }
+  },
   "scenes": {
     "Gate": {
       "walk": { "startX": 360, "minX": 90, "maxX": 2000 },
       "triggers": [
-        { "id": "gate_arch", "x": 1080, "radius": 150, "label": "Vào cổng", "action": "enter" }
+        {
+          "id": "gate_arch",
+          "x": 1080,
+          "radius": 150,
+          "label": "Vào cổng",
+          "action": "enter",
+          "next": "School",
+          "requires": ["mimi"],
+          "arrowY": 380
+        }
       ],
       "mimiSpots": [
-        { "x": 860, "facing": -1, "radius": 90, "label": "Nói chuyện", "dialogId": "gate_intro" }
+        { "x": 720, "facing": -1, "radius": 140, "label": "Nói chuyện", "dialogId": "gate_intro" }
+      ]
+    },
+    "School": {
+      "walk": { "startX": 280, "minX": 90, "maxX": 2000 },
+      "triggers": [
+        {
+          "id": "blackboard",
+          "x": 1080,
+          "radius": 160,
+          "label": "Xem ảnh",
+          "action": "photo",
+          "photo": "real_school",
+          "caption": "2017: Ngày đầu tiên của câu chuyện.",
+          "afterDialog": "school_after_photo",
+          "requires": ["mimi"],
+          "arrowY": 340
+        },
+        {
+          "id": "to_hallway",
+          "x": 1900,
+          "radius": 120,
+          "label": "Vào hành lang",
+          "action": "enter",
+          "next": "Hallway",
+          "requires": ["blackboard"],
+          "arrowY": 250
+        }
+      ],
+      "mimiSpots": [
+        { "x": 680, "facing": -1, "radius": 140, "label": "Nói chuyện", "dialogId": "school_mimi" }
       ]
     }
+  },
+  "dialogs": {
+    "gate_intro": [
+      { "speaker": "mimi", "emotion": "wave", "text": "Xin chào {xung} {name}! Em là Mimi, mèo cưng của anh {groom} và chị {bride} nè!" },
+      { "speaker": "mimi", "emotion": "happy", "text": "Hôm nay em sẽ dẫn {xung} đi qua hành trình 10 năm của hai người, trước ngày chung đôi." },
+      { "speaker": "mimi", "emotion": "jump", "text": "Giữ nút ▶ để đi tới, ◀ để lùi lại. Gặp gì hay ho thì nút bên phải sẽ hiện ra cho {xung} bấm nha!" },
+      { "speaker": "mimi", "emotion": "happy", "text": "Giờ mình cùng đi qua cổng hoa kia nhé. Đi thôi {xung} ơi!" }
+    ],
+    "school_mimi": [
+      { "speaker": "mimi", "emotion": "happy", "text": "Đây là sân trường cấp 3 của anh {groom} và chị {bride} đó {xung}!" },
+      { "speaker": "mimi", "emotion": "surprised", "text": "Năm 2017, dưới những tán phượng đỏ này, câu chuyện của hai người bắt đầu." },
+      { "speaker": "mimi", "emotion": "jump", "text": "{Xung} lại xem khung ảnh trên bảng đen kia đi, có bí mật đó nha!" }
+    ],
+    "school_after_photo": [
+      { "speaker": "mimi", "emotion": "happy", "text": "Hồi đó hai người còn là cô cậu học trò thôi nè." },
+      { "speaker": "mimi", "emotion": "wave", "text": "Mình vào hành lang thôi {xung}, câu chuyện còn dài lắm!" }
+    ]
   }
 }

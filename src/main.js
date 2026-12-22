@@ -3,6 +3,7 @@ import { GAME_HEIGHT, COLORS } from './game/config.js';
 import { getGameWidth, initResponsive } from './game/responsive.js';
 import BootScene from './game/scenes/BootScene.js';
 import GateScene from './game/scenes/GateScene.js';
+import SchoolScene from './game/scenes/SchoolScene.js';
 import StageScene from './game/scenes/StageScene.js';
 import { initOverlay } from './ui/overlay.js';
 import { initControls } from './ui/controls.js';
@@ -20,7 +21,7 @@ const game = new Phaser.Game({
     width: getGameWidth(),
     height: GAME_HEIGHT,
   },
-  scene: [BootScene, GateScene, StageScene],
+  scene: [BootScene, GateScene, SchoolScene, StageScene],
 });
 
 initOverlay(game);
