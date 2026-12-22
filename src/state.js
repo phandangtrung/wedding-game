@@ -1,4 +1,5 @@
 // Trạng thái dùng chung giữa các scene và lớp UI.
+import { IS_DEBUG } from './game/config.js';
 
 /** Đọc ?code=... và chỉ chấp nhận ký tự an toàn (chữ, số, _ , -). */
 function readInviteCode() {
@@ -15,9 +16,9 @@ export const state = {
 // Mimi luôn xưng "em"; gọi khách bằng anh/chị/cô/chú. Không dùng "bạn": thiếu hoặc là "bạn" → anh/chị theo giới tính.
 const HONORIFICS = ['anh', 'chị', 'cô', 'chú'];
 
-/** Chỉ khi chạy dev: thử cá nhân hoá bằng ?name=Lan&honorific=cô&gender=female (bản build bỏ qua). */
+/** Chỉ mode debug: thử cá nhân hoá bằng ?name=Lan&honorific=cô&gender=female (mode release bỏ qua). */
 function devPreview(key) {
-  return import.meta.env.DEV ? new URLSearchParams(window.location.search).get(key) : null;
+  return IS_DEBUG ? new URLSearchParams(window.location.search).get(key) : null;
 }
 
 /** Tên + xưng hô dùng trong thoại. Không có khách (không code / code sai) → anh/chị theo giới tính, không tên. */
@@ -34,5 +35,5 @@ export function getGender() {
   return (state.guest?.gender ?? devPreview('gender')) === 'female' ? 'female' : 'male';
 }
 
-/** ?debug=1: vẽ đường mặt đất để căn chỉnh. */
-export const DEBUG = new URLSearchParams(window.location.search).get('debug') === '1';
+/** ?debug=1 (chỉ mode debug): vẽ đường mặt đất, vùng tương tác để căn chỉnh. */
+export const DEBUG = IS_DEBUG && new URLSearchParams(window.location.search).get('debug') === '1';

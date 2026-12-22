@@ -50,6 +50,39 @@
       "mimiSpots": [
         { "x": 680, "facing": -1, "radius": 140, "label": "Nói chuyện", "dialogId": "school_mimi" }
       ]
+    },
+    "Hallway": {
+      "walk": { "startX": 420, "minX": 70, "maxX": 2050 },
+      "triggers": [
+        {
+          "id": "painting_1", "x": 965, "radius": 100, "label": "Xem tranh", "action": "photo",
+          "photo": "hallway_1", "caption": "Những buổi chiều ngồi ghế đá sân trường.", "requires": ["mimi"]
+        },
+        {
+          "id": "painting_2", "x": 1195, "radius": 100, "label": "Xem tranh", "action": "photo",
+          "photo": "hallway_2", "caption": "Những chuyến xe rong ruổi khắp phố phường.", "requires": ["mimi"]
+        },
+        {
+          "id": "painting_3", "x": 1505, "radius": 100, "label": "Xem tranh", "action": "photo",
+          "photo": "hallway_3", "caption": "Chuyến đi biển đầu tiên cùng nhau.", "requires": ["mimi"]
+        },
+        {
+          "id": "painting_4", "x": 1730, "radius": 100, "label": "Xem tranh", "action": "photo",
+          "photo": "hallway_4", "caption": "Và những bữa cơm nhỏ cùng nhau vào bếp.", "requires": ["mimi"]
+        },
+        {
+          "id": "flower_pot", "x": 1620, "radius": 75, "label": "Tìm trong chậu hoa", "action": "pickup",
+          "requires": ["gate_locked"], "arrowY": 300, "blink": true
+        },
+        {
+          "id": "time_gate", "x": 2045, "radius": 130, "label": "Mở cổng", "action": "gate", "next": "River",
+          "requires": ["mimi"], "arrowY": 370,
+          "lockedDialog": "hallway_gate_locked", "hintDialog": "hallway_hint_back", "keyDialog": "hallway_got_key"
+        }
+      ],
+      "mimiSpots": [
+        { "x": 600, "facing": -1, "radius": 140, "label": "Nói chuyện", "dialogId": "hallway_mimi" }
+      ]
     }
   },
   "dialogs": {
@@ -67,6 +100,21 @@
     "school_after_photo": [
       { "speaker": "mimi", "emotion": "happy", "text": "Hồi đó hai người còn là cô cậu học trò thôi nè." },
       { "speaker": "mimi", "emotion": "wave", "text": "Mình vào hành lang thôi {xung}, câu chuyện còn dài lắm!" }
+    ],
+    "hallway_mimi": [
+      { "speaker": "mimi", "emotion": "wave", "text": "Đây là hành lang thời gian của anh {groom} và chị {bride} đó {xung}!" },
+      { "speaker": "mimi", "emotion": "happy", "text": "Trên tường có 4 bức tranh kể lại những ngày hai người bên nhau. {Xung} ghé xem nha!" },
+      { "speaker": "mimi", "emotion": "jump", "text": "Cuối hành lang là cánh cổng thời gian, qua đó là tới chương tiếp theo!" }
+    ],
+    "hallway_gate_locked": [
+      { "speaker": "mimi", "emotion": "surprised", "text": "Ơ, cổng bị khoá mất rồi {xung} ơi!" },
+      { "speaker": "mimi", "emotion": "happy", "text": "Ủa, chậu hoa ngay trước cổng có gì lấp lánh kìa. Chắc chìa khoá giấu trong đó!" }
+    ],
+    "hallway_hint_back": [
+      { "speaker": "mimi", "emotion": "jump", "text": "Lùi lại chút nữa nè {xung}! Chìa khoá ở trong chậu hoa đó." }
+    ],
+    "hallway_got_key": [
+      { "speaker": "mimi", "emotion": "jump", "text": "Tìm thấy chìa khoá rồi! Mình quay lại mở cổng thôi {xung}!" }
     ]
   }
 }

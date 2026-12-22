@@ -21,7 +21,7 @@ export const ASSETS = {
   // Chưa có mimi_idle.webp: tạm dùng ảnh happy. Có file riêng thì sửa dòng này.
   mimi_idle: 'assets/characters/mimi_happy.webp',
   ...files('objects', [
-    'frame_small', 'frame_gold', 'key', 'gate_closed', 'gate_open', 'boat', 'oar', 'ring',
+    'frame_small', 'frame_gold', 'key', 'flower_pot', 'gate_closed', 'gate_open', 'boat', 'oar', 'ring',
     ...TRAYS, 'tray_closed', 'lantern', 'song_hy', 'petal_red', 'petal_white',
   ]),
   ...files('photos', [...HALLWAY_PHOTOS, 'real_school', 'real_proposal']),
@@ -35,7 +35,7 @@ const SCENE_ORDER = ['Gate', 'School', 'Hallway', 'River', 'Ceremony', 'Stage'];
 const SCENE_ASSETS = {
   Gate: () => [...layers('gate'), ...actors()],
   School: () => [...layers('school'), ...actors(), 'real_school'],
-  Hallway: () => [...layers('hallway'), ...actors(), 'frame_small', ...HALLWAY_PHOTOS, 'key', 'gate_closed', 'gate_open'],
+  Hallway: () => [...layers('hallway'), ...actors(), 'frame_small', ...HALLWAY_PHOTOS, 'key', 'flower_pot', 'gate_closed', 'gate_open'],
   River: () => [...layers('river'), ...actors(), ...guest('boat'), 'boat', 'oar', 'ring', 'real_proposal'],
   Ceremony: () => [
     ...layers('ceremony'), ...actors(), 'groom_idle', 'bride_idle', 'tray_closed', ...TRAYS,

@@ -34,7 +34,7 @@ const FADE_COLOR = [255, 245, 225]; // trắng ấm
 const MEOW_HINT_MS = [5000, 10000]; // chưa nói chuyện với Mimi thì sau chừng này Mimi kêu "meo" một lần
 
 export default class StoryScene extends Phaser.Scene {
-  /** options: { layers: { far: {...}, mid: {...} }, sky: [top, bottom] } */
+  /** options: { layers: { far: {...}, mid: {...} }, sky: [top, bottom], actorsDepth? } */
   constructor(key, options = {}) {
     super(key);
     const layers = Object.fromEntries(
@@ -70,11 +70,13 @@ export default class StoryScene extends Phaser.Scene {
 
     // Vùng đi được khai báo theo scene trong story.json (walk)
     const { startX, minX, maxX } = { ...DEFAULT_WALK, maxX: this.worldWidth - 90, ...walk };
-    this.player = new Player(this, startX, this.ground, getGender(), { minX, maxX }).setDepth(DEPTH.actors);
+    // actorsDepth: scene có thể đặt nhân vật vào giữa các lớp nền (vd. Hallway: sau hàng cột mid, trước tường far)
+    const actorsDepth = this.options.actorsDepth ?? DEPTH.actors;
+    this.player = new Player(this, startX, this.ground, getGender(), { minX, maxX }).setDepth(actorsDepth);
 
     const spot = mimiSpots[0]; // mỗi scene một Mimi, đứng yên tại điểm này; không khai báo thì không có Mimi
     // Mimi luôn nằm dưới guest
-    if (spot) this.mimi = new Mimi(this, this.player, spot.x, { facing: spot.facing }).setDepth(DEPTH.actors - 1);
+    if (spot) this.mimi = new Mimi(this, this.player, spot.x, { facing: spot.facing }).setDepth(actorsDepth - 0.05);
 
     this.triggers = new TriggerSystem(this, {
       items: [
@@ -85,6 +87,8 @@ export default class StoryScene extends Phaser.Scene {
       arrowDepth: DEPTH.arrow,
       onActivate: (item) => this.handleAction(item),
       onFocus: (item, previous) => this.onFocus?.(item, previous),
+      canGuide: (item) => this.canGuide?.(item) ?? true,
+      canInteract: (item) => this.canInteract?.(item) ?? true,
     });
 
     if (this.mimi) this.scheduleMeowHint();
@@ -144,6 +148,17 @@ export default class StoryScene extends Phaser.Scene {
     } finally {
       this.mimi?.setEmotion('idle');
       lockControls(false);
+    }
+  }
+
+  /** Thoại do scene tự gọi (gợi ý, phản ứng): ẩn mũi tên + nút pill như khi khách bấm tương tác. */
+  async say(dialogId) {
+    this.triggers.busy = true;
+    try {
+      await this.talk(dialogId);
+    } finally {
+      this.triggers.busy = false;
+      this.triggers.refresh();
     }
   }
 

@@ -1,9 +1,15 @@
 import Phaser from 'phaser';
-import { COLORS, BASE_WIDTH, GAME_HEIGHT } from '../config.js';
+import { COLORS, BASE_WIDTH, GAME_HEIGHT, IS_DEBUG } from '../config.js';
 import { preloadScene } from '../assets.js';
 import { loadFonts } from '../../ui/fonts.js';
 
 const MIN_MS = 700; // giữ loading bar đủ lâu để không bị chớp
+
+/** Chỉ mode debug: ?scene=Hallway để vào thẳng một màn (nút Debug dùng cách này). Mode release luôn bắt đầu ở Gate. */
+function startScene(boot) {
+  const wanted = IS_DEBUG ? new URLSearchParams(window.location.search).get('scene') : null;
+  return wanted && boot.scene.get(wanted) ? wanted : 'Gate';
+}
 
 export default class BootScene extends Phaser.Scene {
   constructor() {
@@ -26,7 +32,7 @@ export default class BootScene extends Phaser.Scene {
       to: 1,
       duration: wait,
       onUpdate: (tween) => this.drawBar(tween.getValue()),
-      onComplete: () => fonts.then(() => this.scene.start('Gate')),
+      onComplete: () => fonts.then(() => this.scene.start(startScene(this))),
     });
   }
 

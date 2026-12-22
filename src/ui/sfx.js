@@ -1,15 +1,16 @@
 // Hiệu ứng âm thanh: tổng hợp bằng Web Audio (không cần file). Tắt nút ♪ là tắt luôn.
 // Muốn dùng file ghi âm thật thì đặt public/assets/audio/sfx_<tên>.mp3 (hoặc .m4a / .wav) – game tự ưu tiên file.
-//   tên: step (bước chân), type (gõ chữ), interact (bấm nút tương tác), meow (mèo kêu)
+//   tên: step (bước chân), type (gõ chữ), interact (bấm nút tương tác), meow (mèo kêu),
+//        chime (lấp lánh: nhặt chìa khoá, mở cổng), locked (cổng khoá lạch cạch)
 import { getAudioContext, isSoundOn, onAudioUnlocked, findAudioFile } from './audio.js';
 
 /**
  * Âm lượng bản tổng hợp (nhạc nền 0.2 ≈ đỉnh -17 dBFS). Đo bằng OfflineAudioContext:
  * step/type nhẹ hơn nhạc một chút, interact/meow rõ hơn nhạc.
  */
-export const VOLUME = { step: 0.45, type: 0.22, interact: 0.55, meow: 1.3 };
+export const VOLUME = { step: 0.45, type: 0.22, interact: 0.55, meow: 1.3, chime: 0.42, locked: 0.7 };
 /** Âm lượng khi dùng file ghi âm (file thường đã chuẩn hoá gần 0 dBFS). */
-const RECORDED_VOLUME = { step: 0.25, type: 0.2, interact: 0.5, meow: 0.5 };
+const RECORDED_VOLUME = { step: 0.25, type: 0.2, interact: 0.5, meow: 0.5, chime: 0.5, locked: 0.5 };
 const NAMES = Object.keys(VOLUME);
 
 const rand = (min, max) => min + Math.random() * (max - min);
@@ -111,6 +112,48 @@ export const SYNTH = { // export để đo âm lượng khi chỉnh (không dùn
       osc.connect(env).connect(out);
       osc.start(t + delay);
       osc.stop(t + delay + 0.2);
+    });
+  },
+
+  /** Lấp lánh: chuỗi nốt chuông đi lên (rải hợp âm), ngân nhẹ. */
+  chime(ctx, out, volume) {
+    const t = ctx.currentTime;
+    [1046.5, 1318.5, 1568, 2093].forEach((freq, i) => {
+      const at = t + i * 0.07;
+      [1, 2.01].forEach((ratio, k) => {
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.value = freq * ratio;
+        const env = envelope(ctx, volume * (k ? 0.25 : 1) * (1 - i * 0.12), 0.004, 0.55, at);
+        osc.connect(env).connect(out);
+        osc.start(at);
+        osc.stop(at + 0.6);
+      });
+    });
+  },
+
+  /** Cổng khoá: hai tiếng "cạch cạch" gỗ + kim loại, trầm. */
+  locked(ctx, out, volume) {
+    const t = ctx.currentTime;
+    [0, 0.11].forEach((delay, i) => {
+      const at = t + delay;
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffer(ctx);
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = i ? 1700 : 1300;
+      bp.Q.value = 3;
+      const env = envelope(ctx, volume, 0.002, 0.07, at);
+      src.connect(bp).connect(env).connect(out);
+      src.start(at, rand(0, 0.3), 0.1);
+      const knock = ctx.createOscillator();
+      knock.type = 'triangle';
+      knock.frequency.setValueAtTime(i ? 210 : 180, at);
+      knock.frequency.exponentialRampToValueAtTime(90, at + 0.08);
+      const kEnv = envelope(ctx, volume * 0.8, 0.002, 0.09, at);
+      knock.connect(kEnv).connect(out);
+      knock.start(at);
+      knock.stop(at + 0.12);
     });
   },
 

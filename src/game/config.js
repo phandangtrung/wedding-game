@@ -1,3 +1,12 @@
+/**
+ * Chế độ chạy:
+ *  - 'debug'  : khi làm game. Có nút "Debug" (nhảy thẳng tới scene bất kỳ), ?scene=, ?debug=1 (vẽ vùng tương tác),
+ *               ?name= / ?honorific= / ?gender= để thử xưng hô, window.__game cho script thử tự động.
+ *  - 'release': bản khách mời dùng – tắt hết những thứ trên. NHỚ đổi sang 'release' trước khi deploy.
+ */
+export const MODE = 'debug'; // 'debug' | 'release'
+export const IS_DEBUG = MODE === 'debug';
+
 // Chiều cao cố định, chiều rộng co giãn theo tỉ lệ màn hình để luôn phủ kín.
 export const GAME_HEIGHT = 720;
 export const BASE_WIDTH = 1280; // 16:9, dùng làm mốc bố cục
@@ -17,7 +26,7 @@ export const COLORS = {
 export const GROUND_Y = {
   Gate: 0.86,
   School: 0.86,
-  Hallway: 0.86,
+  Hallway: 0.845, // khách đi sau lan can (lớp mid): chân khuất sau hàng con tiện, vẫn thấy rõ người
   River: 0.86,
   Ceremony: 0.86,
 };

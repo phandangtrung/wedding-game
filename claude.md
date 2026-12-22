@@ -31,7 +31,7 @@
 - Không có code/code sai: vẫn chơi được, xưng anh/chị theo gender (mặc định male → anh), ẩn nút Tham gia,
  hiện "Vui lòng mở bằng link mời riêng".
 - Template thoại: {name}, {xung}, {Xung}, {groom}, {bride} (src/game/template.js, getGuest() trong state.js;
- {name} rỗng thì tự gọn dấu cách). Dev thử: ?name=Lan&honorific=chị&gender=female (bản build bỏ qua).
+ {name} rỗng thì tự gọn dấu cách). Thử (chỉ MODE debug): ?name=Lan&honorific=chị&gender=female.
 
 ## 5. Nhân vật
 - Mimi: mèo trắng mũm mĩm, KHÔNG phụ kiện, LUÔN xưng "em", gọi khách bằng {xung} (anh/chị/cô/chú, không dùng "bạn").
@@ -57,9 +57,22 @@ Boot → Gate → School → Hallway → River → Ceremony → Stage
  Xong ảnh + thoại mà lối hành lang khuất màn hình → mũi tên ở mép phải chỉ sang phải; thấy lối vào thì ẩn.
  Chuỗi: Mimi (x 680) → bảng (x 1080, "Xem ảnh", zoom từ khung) → thoại sau ảnh → lối "Vào hành lang" (x 1900).
 - Hallway (Ch2 – Cánh cổng thời gian): 4 tranh chibi trên tường (trigger photo);
- cổng khoá cuối hành lang; chìa khoá phía SAU điểm xuất phát (bên trái), phát sáng + nảy;
+ cổng khoá cuối hành lang; chìa khoá giấu trong chậu hoa (objects/flower_pot) gần cổng, chậu phát sáng + lấp lánh;
  gợi ý: mũi tên ◀ nhấp nháy, sau 10s Mimi nhắc "Lùi lại chút nữa nè {xung}!";
  nhặt chìa → icon HUD; mở cổng → flash sáng, sang River.
+ Đã làm (HallwayScene): far = tường trong (parallax 0.5), mid = hàng cột (cột ở x ≈ 270/810/1350/1890),
+ KHÔNG dùng near. Riêng scene này nhân vật + đồ vật nằm SAU lớp mid, TRÊN lớp far (options.actorsDepth,
+ hằng LAYER trong HallwayScene: tranh 0.2, cổng 0.3, chậu hoa 0.4, Mimi 0.55, khách 0.6); GROUND_Y 0.845 (chân khuất sau lan can).
+ Tranh treo dây vàng + nơ đỏ giữa các cột (x 965/1195/1505/1730), khung frame_small, ảnh cắt dọc vừa ô khung
+ (thumbnail canvas), đung đưa nhẹ; lại gần → sáng + nhịp to nhỏ.
+ Chuỗi: Mimi (x 600) → tranh (tuỳ chọn) → cổng (x 2045, "Mở cổng"). Chưa có chìa: cổng rung + tiếng khoá,
+ Mimi nói chìa giấu trong chậu hoa → chậu (x 1620, "Tìm trong chậu hoa", requires: ["gate_locked"], đánh dấu bằng code)
+ phát sáng + lấp lánh + rung nhẹ, mũi tên nhấp nháy (blink); mũi tên của cổng tạm ẩn (canGuide).
+ Trong lúc tìm chìa (đã thử cổng, chưa lấy chìa) tranh tắt tương tác (canInteract) để gần chậu chỉ hiện "Tìm trong chậu hoa"; lấy chìa xong xem tranh lại được.
+ 10s chưa lấy mà khách không đang đi lùi / chưa đứng ở chậu → Mimi nhắc. Lấy chìa → chìa bật lên khỏi chậu,
+ bay vòng cung lên ô HUD góc trái trên → Mimi "Tìm thấy chìa khoá rồi!".
+ Mở cổng: chìa từ HUD bay vào ổ khoá → gate_open + camera flash + quầng sáng → River.
+ Các câu thoại khoá/nhắc/nhặt chìa khai báo trên trigger cổng: lockedDialog, hintDialog, keyDialog.
 - River (Ch3 – Sông Nho Quế, hoàng hôn hẻm núi): khách + Mimi trong thuyền, ▶ để chèo;
  tới điểm đích thuyền tự dừng, nhẫn trồi lên → ✋: fade tối, chữ
  "Em đồng ý bên cạnh anh cả đời nhé!" (font viết tay) → ảnh cầu hôn thật,
@@ -85,7 +98,8 @@ Boot → Gate → School → Hallway → River → Ceremony → Stage
  - speakers { mimi: { name, avatar: <asset key> } }; dialogs { <dialogId>: [{ speaker, emotion, text }] }
  (emotion đổi texture Mimi theo từng câu, đọc xong về idle).
  - scenes.<Scene>.triggers [{ id, x, radius, label, action, requires?, arrowY?, ... }]
- action: "dialog" (dialogId) | "photo" (photo: asset key, caption, afterDialog?) | "enter" (next: scene kế).
+ action: "dialog" (dialogId) | "photo" (photo: asset key, caption, afterDialog?) | "enter" (next: scene kế)
+ | "pickup" / "gate" (riêng Hallway: nhặt chìa / cổng khoá).
  - scenes.<Scene>.mimiSpots [{ x, facing, radius, label, dialogId }] (mỗi scene 1 Mimi, đứng yên; id luôn là "mimi",
  mũi tên mặc định trên đầu).
  - requires: [id...] – chỉ tương tác được khi các điểm đó đã xong. arrowY: độ cao mũi tên chỉ đường tính từ mặt đất;
@@ -93,10 +107,21 @@ Boot → Gate → School → Hallway → River → Ceremony → Stage
  trigger thường còn ẩn khi đã đứng tới.
  edgeArrow (mặc định true): điểm đang được chỉ đường mà khuất khỏi khung nhìn → mũi tên cùng kiểu nằm ngang
  sát mép trái/phải màn hình (scrollFactor 0), nhún theo hướng cần đi; điểm vào màn hình thì ẩn.
+ blink: true → mũi tên (cả mũi tên mép) nhấp nháy. Scene có thể tạm ẩn mũi tên một điểm bằng canGuide(item),
+ tạm tắt hẳn một điểm (không nút, không chọn) bằng canInteract(item).
+ requires còn nhận id do scene tự markDone (vd. "gate_locked"), không cần là trigger.
  - scenes.<Scene>.walk { startX, minX, maxX }: vị trí xuất phát + vùng đi được, mỗi scene tự đặt (thiếu → mặc định).
 - Code: src/game/scenes/StoryScene.js (lớp chung: nền, guest, Mimi, thoại, ảnh, goNext, xem thiệp/quay lại, debug),
  src/game/TriggerSystem.js (điểm gần nhất, requires, mũi tên, nút pill), src/game/triggers.js (getSceneStory, getDialog,
- findActive). Scene con chỉ thêm phần riêng: createBehindMid / createProps / onFocus / handleAction.
+ findActive). Scene con chỉ thêm phần riêng: createBehindMid / createProps / onFocus / handleAction / canGuide;
+ say(dialogId) = thoại do scene tự gọi (gợi ý), ẩn mũi tên + nút pill như khi bấm tương tác.
+ Mode debug/release: MODE trong src/game/config.js ('debug' | 'release', IS_DEBUG).
+ - debug: nút "Debug" (pill viền nét đứt) bên trái nút nhạc → bảng danh sách scene (lấy từ các scene đăng ký trong main.js,
+   trừ Boot; scene đang chạy tô hồng) → chọn để vào thẳng (tải lại trang với ?scene=<Key>, giữ ?name/?gender...).
+   Esc / chạm ra ngoài / "Đóng" để đóng; bảng mở thì phím không đi tới game. Code: src/ui/debugMenu.js.
+   Cũng chỉ chạy ở debug: ?scene=, ?debug=1, ?name= / ?honorific= / ?gender=, window.__game.
+ - release: bản khách mời dùng, tắt hết những thứ trên. ĐỔI sang 'release' trước khi deploy
+   (bản build còn để debug sẽ console.warn).
  Hallway/River/Ceremony/Stage: thêm mimiSpots khi làm scene (Hallway gần cổng/chìa khoá; River trên thuyền,
  truyền y sàn thuyền; Ceremony cạnh mâm quả; Stage cạnh sân khấu).
 - Nhạc nền: src/ui/audio.js, dò lần lượt public/assets/audio/bgm.mp3 (bài tự đặt) → bgm.m4a (hộp nhạc tự soạn,
@@ -106,7 +131,8 @@ Boot → Gate → School → Hallway → River → Ceremony → Stage
  tạm dừng khi tab ẩn, không restart khi đổi scene (thẻ Audio nằm ngoài Phaser).
 - Hiệu ứng âm thanh: src/ui/sfx.js, playSfx(name) – tổng hợp bằng Web Audio (dùng chung AudioContext với nhạc nền),
  nút ♪ Tắt là tắt HẾT (nhạc + hiệu ứng). step (bước chân, mỗi frame chạm đất walk_1/walk_3, 0.45),
- type (gõ chữ, cách 1 ký tự, 0.22), interact (bấm nút pill, "pi-póp", 0.55), meow (mèo con tổng hợp, 1.3).
+ type (gõ chữ, cách 1 ký tự, 0.22), interact (bấm nút pill, "pi-póp", 0.55), meow (mèo con tổng hợp, 1.3),
+ chime (chuông lấp lánh: chìa hiện ra, nhặt chìa, mở cổng, 0.42), locked (cổng khoá lạch cạch, 0.7).
  Mức đã đo (OfflineAudioContext): nhạc ×0.2 rms -31 dBFS; step/type ~-28; interact -19; meow -17.
  Hiệu ứng đi qua DynamicsCompressor chung để không vỡ tiếng khi chồng nhau.
  Có file public/assets/audio/sfx_<name>.mp3|m4a|wav thì dùng file thay bản tổng hợp.
@@ -138,6 +164,7 @@ Boot → Gate → School → Hallway → River → Ceremony → Stage
 - Particles: sparkle, petals (rơi sin), fireworks, tears, ripple. Tối đa ~60–80 hạt.
  Đã có: fallingPetals (cánh phượng hình thìa có móng vàng, mép nhăn – vẽ canvas 44×32, 3 sắc đỏ cam + cánh cờ
  vàng chấm đỏ hiếm; rơi 16–30px/s, đung đưa + lật cánh).
+ sparkle(scene, x, y, { count, spread, depth, size }): vài sao 4 cánh loé tắt quanh một điểm, mỗi lần loé đổi chỗ.
 - River:
  - Thuyền cố định giữa màn hình, thế giới trôi ngược.
  - Parallax: núi xa 0.1x, vách đá 0.4x, nước 1x (TileSprite).
@@ -163,7 +190,7 @@ Scale theo chiều cao mục tiêu trong world (nhân vật ~220px), không ph�
  (chưa có mimi_idle: key mimi_idle tạm trỏ tới mimi_happy trong assets.js)
  (walk_1..4: cùng canvas, đã căn đáy; 1 = contact phải, 2 = passing, 3 = contact trái, 4 = passing.
  File *_walk.webp không đánh số là bản cũ, không dùng. Chạy `npm run trim-assets` nếu frame còn viền trong suốt thừa.)
-- objects/: frame_small (khung gỗ, tranh hành lang), frame_gold (khung vàng, chưa dùng), key,
+- objects/: frame_small (khung gỗ, tranh hành lang), frame_gold (khung vàng, chưa dùng), key, flower_pot (chậu hoa trên bàn, giấu chìa),
  gate_closed, gate_open (cổng Hallway), boat, oar, ring,
  tray_closed (mâm phủ khăn), tray_trau_cau, tray_banh_phu_the, tray_tra_mut, tray_ruou (mâm đã mở),
  lantern, song_hy, petal_red, petal_white.
@@ -216,8 +243,9 @@ Scale theo chiều cao mục tiêu trong world (nhân vật ~220px), không ph�
     Gate bắt buộc nói chuyện Mimi trước, mũi tên trên đầu Mimi; Stage có nút quay lại màn chơi đang dở;
     thoại tự chuyển + nút Bỏ qua, bảng School polaroid, hoa phượng rơi, nhạc nền bgm.m4a;
     hiệu ứng âm thanh (bước chân, gõ chữ, nút, mèo gợi ý) chung nút tắt; mũi tên mép màn hình; xưng anh/chị theo giới tính
-- [ ] Step 4 – HallwayScene (tranh, chìa khoá, cổng, gợi ý)
+- [x] Step 4 – HallwayScene (nhân vật sau hàng cột, tranh treo, chìa khoá giấu trong chậu hoa cạnh cổng, HUD chìa, cổng rung/mở + flash, gợi ý ◀ + Mimi nhắc 10s);
+    sparkle (particles.js), âm chime/locked, TriggerSystem blink/canGuide, StoryScene.say, ?scene= khi dev
 - [ ] Step 5 – RiverScene + CeremonyScene
 - [ ] Step 6 – Apps Script + api.js
 - [ ] Step 7 – StageScene + RSVP
-- [ ] Step 8 – Hiệu ứng, nhạc, tối ưu mobile, OG meta, deploy
+- [ ] Step 8 – Hiệu ứng, nhạc, tối ưu mobile, OG meta, deploy (nhớ MODE = 'release')

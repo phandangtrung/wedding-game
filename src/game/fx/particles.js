@@ -151,3 +151,60 @@ export function fallingPetals(
   scene.events.once('shutdown', destroy);
   return { destroy };
 }
+
+/** Ngôi sao 4 cánh nhỏ, trắng ánh vàng (vẽ một lần). */
+function sparkleTexture(scene) {
+  const key = 'fx_sparkle';
+  if (scene.textures.exists(key)) return key;
+  const size = 32;
+  const texture = scene.textures.createCanvas(key, size, size);
+  const ctx = texture.context;
+  const c = size / 2;
+  const glow = ctx.createRadialGradient(c, c, 0, c, c, c);
+  glow.addColorStop(0, 'rgba(255, 240, 190, 0.9)');
+  glow.addColorStop(0.35, 'rgba(255, 213, 138, 0.35)');
+  glow.addColorStop(1, 'rgba(255, 213, 138, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = '#fffbea';
+  ctx.beginPath();
+  ctx.moveTo(c, 1);
+  ctx.quadraticCurveTo(c + 2, c - 2, size - 1, c);
+  ctx.quadraticCurveTo(c + 2, c + 2, c, size - 1);
+  ctx.quadraticCurveTo(c - 2, c + 2, 1, c);
+  ctx.quadraticCurveTo(c - 2, c - 2, c, 1);
+  ctx.fill();
+  texture.refresh();
+  return key;
+}
+
+/**
+ * Vài ngôi sao lấp lánh quanh một điểm (chìa khoá, tranh...), mỗi lần loé lại đổi chỗ.
+ * Trả về container (setVisible / setPosition / destroy). Giảm chuyển động: sao đứng yên, mờ.
+ */
+export function sparkle(scene, x, y, { count = 4, spread = 46, depth = 5, size = 0.6 } = {}) {
+  const key = sparkleTexture(scene);
+  const holder = scene.add.container(x, y).setDepth(depth);
+  for (let i = 0; i < count; i += 1) {
+    const star = scene.add.image(rand(-spread, spread), rand(-spread, spread), key).setBlendMode('ADD');
+    holder.add(star);
+    if (reducedMotion()) {
+      star.setScale(size * 0.7).setAlpha(0.5);
+      continue;
+    }
+    star.setScale(0).setAlpha(0);
+    scene.tweens.add({
+      targets: star,
+      scale: { from: 0, to: size * rand(0.7, 1.1) },
+      alpha: { from: 0, to: 1 },
+      angle: { from: 0, to: 45 },
+      duration: rand(420, 620),
+      yoyo: true,
+      repeat: -1,
+      repeatDelay: rand(300, 1100),
+      delay: i * 260 + rand(0, 200),
+      onRepeat: () => star.setPosition(rand(-spread, spread), rand(-spread, spread)),
+    });
+  }
+  return holder;
+}

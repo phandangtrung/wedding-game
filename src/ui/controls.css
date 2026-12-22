@@ -186,3 +186,49 @@
     animation: none;
   }
 }
+/* ---------- Mode debug: nút Debug + bảng chọn scene (src/ui/debugMenu.js) ---------- */
+.ctl--debug {
+  border-style: dashed;
+  color: #3c6e8f;
+}
+
+.debug-panel {
+  z-index: 8; /* trên hộp thoại + ảnh */
+}
+
+.debug-panel__card {
+  width: min(460px, 100%);
+  max-height: calc(100% - 16px);
+  overflow-y: auto;
+}
+
+.debug-panel__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.debug-panel__scene {
+  flex-direction: column;
+  min-height: 56px;
+  padding: 6px 14px;
+  border-radius: 16px;
+  white-space: normal;
+  line-height: 1.2;
+}
+
+.debug-panel__scene strong {
+  font-size: 16px;
+}
+
+.debug-panel__scene span {
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+.debug-panel__scene.is-current {
+  border-color: var(--pink-deep);
+  background: var(--pink);
+}

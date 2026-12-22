@@ -5,6 +5,12 @@ import { floatBob, reducedMotion } from './fx/motion.js';
 import { controls } from '../ui/controls.js';
 import { playSfx } from '../ui/sfx.js';
 
+/** Nhấp nháy (mờ – rõ) để gây chú ý hơn nữa: item.blink trong story.json. */
+function blink(scene, target) {
+  if (reducedMotion()) return;
+  scene.tweens.add({ targets: target, alpha: { from: 1, to: 0.25 }, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+}
+
 /** Mũi tên vàng viền nâu chỉ xuống, nhún lên xuống (không có quầng sáng). */
 export function createGuideArrow(scene, x, y, depth) {
   const arrow = scene.add.graphics({ x, y }).setDepth(depth);
@@ -33,14 +39,19 @@ function createEdgeArrow(scene, depth) {
 export default class TriggerSystem {
   /**
    * items: [{ id, x, radius, label, kind: 'trigger' | 'mimi', requires?: [id], arrowY? (px trên mặt đất),
-   *           edgeArrow? (mặc định true: điểm ngoài khung nhìn thì hiện mũi tên ở mép màn hình chỉ về phía đó) }]
+   *           edgeArrow? (mặc định true: điểm ngoài khung nhìn thì hiện mũi tên ở mép màn hình chỉ về phía đó),
+   *           blink? (mũi tên nhấp nháy) }]
    * onActivate(item) → Promise<boolean | void>; trả false = chưa tính là xong (ví dụ chưa có scene kế).
+   * canGuide(item) → boolean: scene tạm ẩn mũi tên của một điểm (ví dụ cổng khoá khi chưa có chìa).
+   * canInteract(item) → boolean: scene tạm tắt hẳn một điểm (không hiện nút, không chọn), ví dụ tranh khi đang tìm chìa.
    */
-  constructor(scene, { items, ground, arrowDepth, onActivate, onFocus }) {
+  constructor(scene, { items, ground, arrowDepth, onActivate, onFocus, canGuide, canInteract }) {
     this.scene = scene;
     this.items = items;
     this.onActivate = onActivate;
     this.onFocus = onFocus;
+    this.canGuide = canGuide ?? (() => true);
+    this.canInteract = canInteract ?? (() => true);
     this.done = new Set();
     this.busy = false;
     this.active = null;
@@ -58,11 +69,14 @@ export default class TriggerSystem {
         .filter((item) => item.arrowY != null && item.edgeArrow !== false)
         .map((item) => [item.id, createEdgeArrow(scene, arrowDepth + 1)]),
     );
+    for (const item of items.filter((i) => i.blink)) {
+      for (const arrow of [this.arrows.get(item.id), this.edgeArrows.get(item.id)]) if (arrow) blink(scene, arrow);
+    }
   }
 
   /** Mũi tên đang cần hiện cho điểm này không (đã mở khoá, chưa xong, không đang thoại). */
   isGuiding(item) {
-    return !this.busy && this.isUnlocked(item) && !this.done.has(item.id);
+    return !this.busy && this.isUnlocked(item) && !this.done.has(item.id) && this.canGuide(item);
   }
 
   /** Điểm khuất khỏi màn hình: hiện mũi tên ở mép phía đó; thấy điểm rồi thì ẩn (mũi tên trên điểm thay thế). */
@@ -92,7 +106,7 @@ export default class TriggerSystem {
   }
 
   update(x) {
-    const available = this.items.filter((item) => this.isUnlocked(item));
+    const available = this.items.filter((item) => this.isUnlocked(item) && this.canInteract(item));
     const active = this.busy ? null : findActive(available, x);
     if (active !== this.active) {
       this.onFocus?.(active, this.active);
