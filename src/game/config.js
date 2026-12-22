@@ -22,7 +22,7 @@ export const GROUND_Y = {
 };
 
 /** Walk 4 frame đổi theo quãng đường (px), không theo thời gian. */
-export const STEP_PX = 28; // đi đủ bấy nhiêu px thì sang frame kế (1→2→3→4→1)
+export const STEP_PX = 75; // đi đủ bấy nhiêu px thì sang frame kế (1→2→3→4→1)
 export const WALK_LIFT_PX = 2; // frame 2 và 4 nhấc lên (chỉ hiển thị, không đổi y vật lý)
 export const SPEED_BOOST = 0.1;
 /** Đặt true sau khi thêm public/assets/objects/gate_door.webp; false thì cửa Gate vẽ bằng placeholder. */

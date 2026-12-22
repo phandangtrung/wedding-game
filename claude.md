@@ -82,7 +82,7 @@ Boot → Gate → School → Hallway → River → Ceremony → Stage
 
 ## 8. Animation (KHÔNG spritesheet frame-by-frame)
 - Nhân vật: setOrigin(0.5, 1).
- - Walk = 4 frame <char>_walk_1..4 đổi theo QUÃNG ĐƯỜNG: cộng dồn |dx|, đủ STEP_PX (28, config.js)
+ - Walk = 4 frame <char>_walk_1..4 đổi theo QUÃNG ĐƯỜNG: cộng dồn |dx|, đủ STEP_PX (40, config.js)
  thì sang frame kế (1→2→3→4→1). Frame 2 và 4 nhấc lên WALK_LIFT_PX (2px, chỉ visual body2d.y).
  Dừng → idle ngay, reset quãng đường + bob. Đổi hướng chỉ flipX. Mimi dùng dx của chính Mimi.
  Thiếu frame walk → frame đó dùng ảnh idle. Logic ở Actor.animate (dùng chung guest + Mimi).
