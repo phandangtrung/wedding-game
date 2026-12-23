@@ -1,28 +1,35 @@
 // Âm thanh của game: nhạc nền + hiệu ứng (sfx.js) dùng chung một AudioContext và một nút ♪ Bật/Tắt.
-// Nhạc nền là thẻ Audio nằm ngoài Phaser nên đổi scene không bị phát lại từ đầu.
+// Nhạc nền là thẻ Audio nằm ngoài Phaser; mỗi scene một bài (setSceneMusic), đổi scene thì crossfade.
 // Trình duyệt mobile chặn autoplay: chỉ tạo AudioContext + phát sau lần chạm/nhấn đầu tiên.
 import { mountUI } from './overlay.js';
 import './controls.css';
 
-// Thử lần lượt: bgm.mp3 (bài bạn tự đặt) rồi bgm.m4a (bản hộp nhạc tạo bởi npm run make-bgm).
+// Mỗi scene một bài (scripts/make-bgm.mjs tạo bgm_<scene>.m4a). Thử lần lượt:
+//   bgm_<scene>.mp3 (bài bạn tự đặt cho scene đó) → bgm.mp3 (bài bạn đặt cho cả game)
+//   → bgm_<scene>.m4a (bản tự soạn) → bgm_gate.m4a (dự phòng).
 // Đường dẫn tương đối như assets.js (vite base './').
-const SOURCES = ['assets/audio/bgm.mp3', 'assets/audio/bgm.m4a'];
+const sourcesFor = (scene) => [
+  `assets/audio/bgm_${scene}.mp3`,
+  'assets/audio/bgm.mp3',
+  `assets/audio/bgm_${scene}.m4a`,
+  'assets/audio/bgm_gate.m4a',
+];
 const VOLUME = 0.2; // nhạc nền nhỏ để hiệu ứng (sfx.js) nghe rõ
 const FADE_IN_MS = 1000;
 const FADE_OUT_MS = 300;
+const CROSSFADE_OUT_MS = 800; // đổi scene: bài cũ nhỏ dần, bài mới lớn dần (FADE_IN_MS)
 const STORE_KEY = 'wedding.bgm'; // 'on' | 'off' – tắt là tắt cả nhạc nền lẫn hiệu ứng
 const UNLOCK_EVENTS = ['pointerup', 'touchend', 'keydown', 'click'];
 
-let audio = null;
 let context = null; // Web Audio: chỉnh âm lượng được cả trên iOS (audio.volume ở iOS bị bỏ qua) + phát hiệu ứng
-let gain = null;
-let level = 0;
-let frame = 0;
 let enabled = readPreference();
-let started = false;
-let bgmMissing = false; // không có file nhạc nào hoặc file lỗi (hiệu ứng vẫn chạy)
-let source = null; // file nhạc dùng được (dò lúc khởi động)
+let unlocked = false; // đã có lần chạm đầu tiên và phát được nhạc
+let wantedSrc = null; // bài của scene hiện tại (null: chưa dò xong / không có file)
+let current = null; // kênh đang phát (hoặc sẽ phát sau lần chạm đầu)
 let button = null;
+let sceneToken = 0;
+const channels = new Map(); // src → kênh { audio, gain, level, frame, broken } – giữ lại để quay về scene cũ phát tiếp
+const lookups = new Map(); // scene → Promise<src|null>
 const unlockListeners = new Set();
 
 function readPreference() {
@@ -86,65 +93,101 @@ function ensureContext() {
   return context;
 }
 
-function ensureAudio() {
-  if (audio) return audio;
-  audio = new Audio(source);
+/** Kênh phát cho một file: thẻ Audio → gain riêng (để 2 bài crossfade được). */
+function channelFor(src) {
+  let channel = channels.get(src);
+  if (channel) return channel;
+  const audio = new Audio(src);
   audio.loop = true;
   audio.preload = 'auto';
+  channel = { src, audio, gain: null, level: 0, frame: 0, broken: false };
   audio.addEventListener('error', () => {
-    bgmMissing = true;
-    console.warn('[audio] Không phát được nhạc nền:', source);
+    channel.broken = true;
+    console.warn('[audio] Không phát được nhạc nền:', src);
   });
   if (context) {
     try {
-      gain = context.createGain();
-      gain.gain.value = 0;
-      context.createMediaElementSource(audio).connect(gain).connect(context.destination);
+      channel.gain = context.createGain();
+      channel.gain.gain.value = 0;
+      context.createMediaElementSource(audio).connect(channel.gain).connect(context.destination);
     } catch {
-      gain = null;
+      channel.gain = null;
     }
   }
-  setLevel(0);
-  return audio;
+  setLevel(channel, 0);
+  channels.set(src, channel);
+  return channel;
 }
 
-function setLevel(value) {
-  level = value;
-  if (gain) gain.gain.value = value;
-  else if (audio) audio.volume = value;
+function setLevel(channel, value) {
+  channel.level = value;
+  if (channel.gain) channel.gain.gain.value = value;
+  else channel.audio.volume = value;
 }
 
-function fadeTo(target, duration, done) {
-  cancelAnimationFrame(frame);
-  const from = level;
+function fadeTo(channel, target, duration, done) {
+  cancelAnimationFrame(channel.frame);
+  const from = channel.level;
   const startedAt = performance.now();
   const step = (now) => {
     const k = Math.min(1, (now - startedAt) / duration);
-    setLevel(from + (target - from) * k);
-    if (k < 1) frame = requestAnimationFrame(step);
+    setLevel(channel, from + (target - from) * k);
+    if (k < 1) channel.frame = requestAnimationFrame(step);
     else done?.();
   };
-  frame = requestAnimationFrame(step);
+  channel.frame = requestAnimationFrame(step);
 }
 
-async function playMusic() {
-  if (bgmMissing || !enabled || !source) return false; // chưa dò xong file: thử lại ở lần chạm sau
-  const element = ensureAudio();
+function fadeOutAndPause(channel, duration) {
+  fadeTo(channel, 0, duration, () => channel.audio.pause());
+}
+
+/** Phát bài của scene hiện tại (nếu được phép); bài khác đang phát thì nhỏ dần rồi dừng. */
+async function playWanted() {
+  if (!enabled || !wantedSrc || !context) return false; // chưa chạm lần nào / chưa dò xong file
+  const channel = channelFor(wantedSrc);
+  if (channel.broken) return false;
+  if (current && current !== channel) fadeOutAndPause(current, CROSSFADE_OUT_MS);
+  current = channel;
   try {
-    await element.play();
+    await channel.audio.play();
   } catch {
     return false; // bị chặn autoplay: thử lại ở lần chạm sau
   }
-  started = true;
-  fadeTo(VOLUME, FADE_IN_MS);
+  if (current !== channel) return true; // đã đổi scene trong lúc chờ play()
+  unlocked = true;
+  fadeTo(channel, VOLUME, FADE_IN_MS);
   return true;
+}
+
+/**
+ * Đổi nhạc theo scene (gọi khi scene bắt đầu / được đánh thức). Cùng file với bài đang phát thì không làm gì,
+ * quay lại scene cũ thì bài cũ phát tiếp từ chỗ dừng.
+ */
+export function setSceneMusic(scene) {
+  const key = String(scene).toLowerCase();
+  const token = ++sceneToken;
+  if (!lookups.has(key)) lookups.set(key, findAudioFile(sourcesFor(key)));
+  lookups.get(key).then((src) => {
+    if (token !== sceneToken) return; // đã sang scene khác
+    if (!src) {
+      console.warn(`[audio] Không có nhạc nền cho scene ${scene} – chỉ còn hiệu ứng âm thanh`);
+      wantedSrc = null;
+      if (current) fadeOutAndPause(current, CROSSFADE_OUT_MS);
+      current = null;
+      return;
+    }
+    if (src === wantedSrc && current?.src === src && !current.audio.paused) return;
+    wantedSrc = src;
+    if (unlocked || context) playWanted();
+  });
 }
 
 function onGesture() {
   const ctx = ensureContext();
   ctx?.resume?.().catch(() => {}); // không await: chỉ resolve khi đã có thao tác người dùng
-  if (started || bgmMissing || !enabled) return ctx && removeUnlock();
-  playMusic().then((ok) => ok && removeUnlock());
+  if (unlocked || !enabled) return ctx && removeUnlock();
+  playWanted().then((ok) => ok && removeUnlock());
 }
 
 function removeUnlock() {
@@ -157,9 +200,9 @@ function toggle() {
   refreshButton();
   if (enabled) {
     ensureContext()?.resume?.().catch(() => {});
-    playMusic();
-  } else if (audio) {
-    fadeTo(0, FADE_OUT_MS, () => audio.pause());
+    playWanted();
+  } else if (current) {
+    fadeOutAndPause(current, FADE_OUT_MS);
   }
 }
 
@@ -181,28 +224,20 @@ export function initAudio() {
   mountUI(button, 'top-right');
   refreshButton();
 
-  findAudioFile(SOURCES).then((found) => {
-    source = found;
-    if (!found) {
-      bgmMissing = true;
-      console.warn('[audio] Không có public/assets/audio/bgm.mp3 hoặc bgm.m4a – chỉ còn hiệu ứng âm thanh');
-    }
-  });
-
   for (const type of UNLOCK_EVENTS) window.addEventListener(type, onGesture, true);
 
   // Ẩn tab thì dừng, quay lại thì phát tiếp nếu đang bật
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      audio?.pause();
+      current?.audio.pause();
       context?.suspend?.().catch(() => {});
       return;
     }
     context?.resume?.().catch(() => {});
-    if (audio && started && enabled) {
-      setLevel(0);
-      audio.play().catch(() => {});
-      fadeTo(VOLUME, 400);
+    if (current && unlocked && enabled) {
+      setLevel(current, 0);
+      current.audio.play().catch(() => {});
+      fadeTo(current, VOLUME, 400);
     }
   });
 }

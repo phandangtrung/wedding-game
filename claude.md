@@ -73,12 +73,39 @@ Boot → Gate → School → Hallway → River → Ceremony → Stage
  bay vòng cung lên ô HUD góc trái trên → Mimi "Tìm thấy chìa khoá rồi!".
  Mở cổng: chìa từ HUD bay vào ổ khoá → gate_open + camera flash + quầng sáng → River.
  Các câu thoại khoá/nhắc/nhặt chìa khai báo trên trigger cổng: lockedDialog, hintDialog, keyDialog.
-- River (Ch3 – Sông Nho Quế, hoàng hôn hẻm núi): khách + Mimi trong thuyền, ▶ để chèo;
+- River (Ch3 – Sông Nho Quế, hoàng hôn hẻm núi): khách + Mimi trong thuyền, giữ nút "Chèo" để chèo (thay cho ◀ ▶, vì thuyền chỉ đi tới);
  tới điểm đích thuyền tự dừng, nhẫn trồi lên → ✋: fade tối, chữ
  "Em đồng ý bên cạnh anh cả đời nhé!" (font viết tay) → ảnh cầu hôn thật,
  caption "Và chị Thuý đã nói: Đồng ý ❤️"; Mimi đổi sang cry.
+ Đã làm (RiverScene, không có guest đi bộ): walk.startX = chỗ thuyền xuất phát, walk.maxX = điểm đích (1450, ~6s chèo);
+ thuyền = ảnh guest_<gender>_boat (đã có sẵn thuyền + mái chèo, nên chưa cần boat/oar). Mimi ngồi TRONG lòng thuyền ở mũi:
+ thứ tự vẽ thuyền → Mimi → "mạn trước" (bản sao ảnh thuyền, xoá phần trên mép mạn gần, dò theo sọc đỏ dưới mép – BOAT.front).
+ Camera bám thuyền (thuyền luôn giữa màn hình). Nước = dải cắt từ river_near, ghép bản lật gương để lặp liền; 5 dải gợn sóng.
+ Chèo êm: tốc độ đuổi theo mục tiêu (cruise 150px/s + nhích nhẹ mỗi nhịp 800ms, thả nút giảm dần ~1s), không cộng giật.
+ Mỗi nhịp: tiếng splash, gợn nước ở lưỡi chèo, nghiêng nhẹ; đang đi thì gợn nước ở mũi + mạn, bọt sau đuôi.
+ Trời mưa nhẹ (hôm cầu hôn có mưa): rain() xiên theo gió + gợn nước khi giọt chạm mặt sông, lớp mây xám nhạt phủ trời;
+ 6 chiếc lá bay theo gió (windLeaves). Mũi tên ▶ ở mép phải chỉ hướng chèo cho tới khi tới nơi.
+ Sát đích thuyền tự trôi nốt vào. Tới nơi → markDone("arrived"), ẩn nút Chèo (canMove = false) → nhẫn nhô lên khỏi nước trước mũi thuyền rồi bay vòng cung
+ lên giữa màn hình, trên đầu thuyền (RING.top 175), to dần (70 → 110px), quầng sáng + lấp lánh + Mimi "Ơ kìa…".
+ "Nhặt nhẫn" (action "proposal", once) → StoryCard (src/ui/StoryCard.js: màn tối + proposalText viết tay)
+ → ảnh cầu hôn (khung dọc theo tỉ lệ ảnh) → river_after → Mimi giữ cry → "Lên bờ" (requires ["ring"]) → Ceremony.
+ options: introDialog (tự phát khi vào), ringDialog.
 - Ceremony (Ch4 – Lễ cưới): gian đỏ, Song Hỷ, đèn lồng; 4 mâm quả phủ khăn
  (trầu cau, bánh phu thê, trà mứt, rượu) – ✋ mở khăn + câu thoại; KHÔNG bắt buộc mở hết.
+ Đã làm (CeremonyScene), ảnh nền 1728×576 (×1.25): far = chỉ tường + trần + Song Hỷ (x 850 ảnh), trôi CÙNG mid
+ (factor 1, blur 1.5) để Song Hỷ luôn thẳng bàn thờ; mid = sàn + 4 bàn lễ mặt trống + bàn thờ giữa (x 845 ảnh) + cửa sang tiệc
+ bên phải (x 1615 ảnh); near TẮT (đã thử hoa sát mép dưới, không hợp; StoryScene vẫn hỗ trợ near factor ≠ 1 có lặp).
+ Đèn lồng không vẽ trong ảnh. 4 mâm (action "tray", once, tray: key ảnh mâm mở, dialogId) đặt giữa mặt khăn bàn lễ
+ (đáy mâm TRAY.topY 131 trên mặt đất, gần mép trước; origin theo đáy thật từng ảnh mâm – TRAY_BOTTOM; TRAY_SCALE co riêng ảnh to hơn, vd. tray_ruou 0.86) x 416/784/1376/1743; lại gần → sáng + nhịp; mở → khăn trượt lên + mờ, mâm mở hiện, nảy + hạt vàng (burst).
+ KHÔNG có nút mở: nói chuyện xong với Mimi lần đầu → 4 mâm TỰ mở lần lượt (openAllTrays, cách 260ms, 1 tiếng chime).
+ Mâm (action "tray", KHÔNG once) còn phủ khăn thì không tương tác (canInteract); mở rồi lại gần → "Xem mâm quả" → thoại mâm đó (xem lại được). Thoại mỗi mâm 1 câu ngắn.
+ Đổi ảnh mid thì đo lại tâm bàn + mặt bàn (ghi chú ở hằng TRAY). Ảnh mâm mới: khung 342×256, mâm rộng ~75% khung,
+ thêm đáy vào TRAY_BOTTOM. Thiếu ảnh mâm mở → mâm + chai rượu vẽ bằng code.
+ 4 đèn lồng (lantern, cao 177, x 216/666/1526/1976) treo mép trên đối xứng quanh bàn thờ (bỏ đèn giữa để không che Song Hỷ), đung đưa ±5° lệch pha.
+ Trung & Thuý trước bàn thờ giữa gian (options.coupleX 1084 = tâm bàn thờ nhìn thấy, mỗi người cách 80px): PHU THÊ GIAO BÁI – quay vào nhau,
+ lặp: đứng 3.2s → cúi (đổi ảnh *_bow_1 → *_bow_2 + nghiêng 3° về phía nhau, cô dâu chậm 140ms) → giữ 1.3s, 3 tim bay lên
+ → đứng dậy. Căn theo tâm bàn chân từng ảnh (BOW.feet) để đổi tư thế không xê dịch. Thiếu ảnh giao bái → groom_idle/bride_idle đứng thở.
+ Mimi x 600 → (mâm tuỳ chọn) → "Vào tiệc cưới" (x 2020, trước cửa) → Stage.
 - Stage (Kết – Sân khấu cưới): phông nền hiển thị thông tin tiệc theo side;
  Trung & Thuý vẫy tay; nút "Tham gia" → RSVP popup.
  Mở bằng "Xem thiệp ngay": scene đang chơi sleep() (giữ vị trí + tiến trình), Stage launch({ returnTo });
@@ -88,6 +115,8 @@ Boot → Gate → School → Hallway → River → Ceremony → Stage
 ## 7. Điều khiển & UI (DOM overlay)
 - ◀ ▶ góc trái dưới (giữ để đi, multi-touch): nút tròn 72px, trắng kem rgba(255,248,235,.85), viền hồng pastel 3px,
  mũi tên SVG nâu ấm (#7A4A32). Nhấn: scale 0.92 + đậm màu, 100ms.
+ Scene chỉ đi tới (River, this.rowControls = true): thay ◀ ▶ bằng một pill "Chèo" (icon mái chèo, cao 72px, giữ = đi tới,
+ phím → / ↑). controls.show({ skip, row, move }); StoryScene.showControls() đọc rowControls / canMove (false = ẩn nút đi).
 - Nút tương tác góc phải dưới = pill CÓ CHỮ (không icon), label khai báo trong story.json
  (vd. "Mở cửa", "Nói chuyện", "Nhặt chìa khoá", "Lên thuyền", "Mở mâm quả"). Chỉ hiện khi trong vùng trigger:
  fade + trượt lên 8px (200ms), thở scale 1→1.04. API: controls.showInteract(label, handler) / hideInteract().
@@ -99,7 +128,8 @@ Boot → Gate → School → Hallway → River → Ceremony → Stage
  (emotion đổi texture Mimi theo từng câu, đọc xong về idle).
  - scenes.<Scene>.triggers [{ id, x, radius, label, action, requires?, arrowY?, ... }]
  action: "dialog" (dialogId) | "photo" (photo: asset key, caption, afterDialog?) | "enter" (next: scene kế)
- | "pickup" / "gate" (riêng Hallway: nhặt chìa / cổng khoá).
+ | "pickup" / "gate" (riêng Hallway: nhặt chìa / cổng khoá) | "proposal" (River) | "tray" (Ceremony).
+ once: true → làm xong thì tắt hẳn (không hiện nút nữa). scenes.<Scene>.options: dữ liệu riêng của scene.
  - scenes.<Scene>.mimiSpots [{ x, facing, radius, label, dialogId }] (mỗi scene 1 Mimi, đứng yên; id luôn là "mimi",
  mũi tên mặc định trên đầu).
  - requires: [id...] – chỉ tương tác được khi các điểm đó đã xong. arrowY: độ cao mũi tên chỉ đường tính từ mặt đất;
@@ -124,15 +154,21 @@ Boot → Gate → School → Hallway → River → Ceremony → Stage
    (bản build còn để debug sẽ console.warn).
  Hallway/River/Ceremony/Stage: thêm mimiSpots khi làm scene (Hallway gần cổng/chìa khoá; River trên thuyền,
  truyền y sàn thuyền; Ceremony cạnh mâm quả; Stage cạnh sân khấu).
-- Nhạc nền: src/ui/audio.js, dò lần lượt public/assets/audio/bgm.mp3 (bài tự đặt) → bgm.m4a (hộp nhạc tự soạn,
- tạo bằng `npm run make-bgm`, cần afconvert của macOS); kiểm tra content-type audio/* vì Vite dev trả index.html
- cho file thiếu. Không có file nhạc thì chỉ còn hiệu ứng, không lỗi. Loop, volume 0.2,
- fade-in 1s, chỉ phát sau lần chạm/nhấn đầu tiên, bật/tắt lưu localStorage 'wedding.bgm',
- tạm dừng khi tab ẩn, không restart khi đổi scene (thẻ Audio nằm ngoài Phaser).
+- Nhạc nền: src/ui/audio.js, MỖI SCENE MỘT BÀI: setSceneMusic(sceneKey) (StoryScene gọi khi create + wake, StageScene khi create).
+ Dò lần lượt bgm_<scene>.mp3 (bài tự đặt cho scene) → bgm.mp3 (bài tự đặt cho cả game) → bgm_<scene>.m4a (tự soạn)
+ → bgm_gate.m4a. Kiểm tra content-type audio/* vì Vite dev trả index.html cho file thiếu.
+ Đổi scene: bài cũ nhỏ dần 0.8s rồi dừng, bài mới lớn dần 1s; cùng file thì không phát lại; mỗi file một thẻ Audio + gain
+ riêng, giữ lại → quay về scene cũ (vd. từ Stage) phát tiếp đúng chỗ. Không có file nhạc thì chỉ còn hiệu ứng, không lỗi.
+ Loop, volume 0.2, chỉ phát sau lần chạm/nhấn đầu tiên, bật/tắt lưu localStorage 'wedding.bgm', tạm dừng khi tab ẩn.
+ Bài tự soạn: `npm run make-bgm` (hoặc `node scripts/make-bgm.mjs river` cho một bài; cần afconvert của macOS),
+ chuẩn hoá cùng độ to (-16 dBFS RMS), AAC 80kbps, lặp liền mạch:
+ gate hộp nhạc Fa trưởng 80bpm · school guitar nylon Sol trưởng 92bpm · hallway celesta + pad Mi♭ trưởng 66bpm ·
+ river đàn hạc + piano Rê thứ 72bpm · ceremony sáo + đàn gảy ngũ cung + mõ Đô trưởng 100bpm · stage valse 3/4 Rê trưởng 132bpm.
 - Hiệu ứng âm thanh: src/ui/sfx.js, playSfx(name) – tổng hợp bằng Web Audio (dùng chung AudioContext với nhạc nền),
  nút ♪ Tắt là tắt HẾT (nhạc + hiệu ứng). step (bước chân, mỗi frame chạm đất walk_1/walk_3, 0.45),
  type (gõ chữ, cách 1 ký tự, 0.22), interact (bấm nút pill, "pi-póp", 0.55), meow (mèo con tổng hợp, 1.3),
- chime (chuông lấp lánh: chìa hiện ra, nhặt chìa, mở cổng, 0.42), locked (cổng khoá lạch cạch, 0.7).
+ chime (chuông lấp lánh: chìa hiện ra, nhặt chìa, mở cổng, nhẫn, mở mâm, 0.42), locked (cổng khoá lạch cạch, 0.7),
+ splash (mái chèo rẽ nước: "xẹt" cắm chèo → "xoàaa" nhiễu cộng hưởng trượt + rung lục bục ~0.8s → vài giọt nước, 0.85).
  Mức đã đo (OfflineAudioContext): nhạc ×0.2 rms -31 dBFS; step/type ~-28; interact -19; meow -17.
  Hiệu ứng đi qua DynamicsCompressor chung để không vỡ tiếng khi chồng nhau.
  Có file public/assets/audio/sfx_<name>.mp3|m4a|wav thì dùng file thay bản tổng hợp.
@@ -141,7 +177,8 @@ Boot → Gate → School → Hallway → River → Ceremony → Stage
 - DialogBox (src/ui/DialogBox.js): avatar, tên, text chạy từng chữ, chạm bất kỳ đâu / Space / Enter để tiếp/skip,
  ▼ nhấp nháy. Không bấm: tự sang câu kế sau 2.2s + 45ms/ký tự (tối đa 7s), câu cuối tự đóng.
  Đoạn đã đọc hết lưu localStorage 'wedding.seenDialogs' → lần sau có nút "Bỏ qua ›" trên mép hộp thoại. Khi thoại/xem ảnh: #ui.is-modal ẩn ◀ ▶ + nút pill (Xem thiệp, nhạc vẫn dùng được).
-- PhotoViewer (src/ui/PhotoViewer.js): zoom từ vật thể ra giữa màn hình + caption chữ viết tay; chạm/Space/Esc đóng
+- PhotoViewer (src/ui/PhotoViewer.js): zoom từ vật thể ra giữa màn hình + caption chữ viết tay; khung theo tỉ lệ ảnh
+ (ảnh dọc → khung dọc, cao tới 64vh; viewPhoto tự truyền aspect từ texture); chạm/Space/Esc đóng
  (thu về chỗ cũ). Thiếu ảnh → thẻ "Ảnh đang được cập nhật 💌".
 - Màu: đỏ #C8102E, trắng #FFFFFF, vàng ánh kim #E8B04B, ánh đèn vàng ấm.
 - Font viết tay: Dancing Script 700 (@fontsource/dancing-script, đủ dấu tiếng Việt, tự host), khai báo ở src/ui/fonts.js
@@ -165,13 +202,16 @@ Boot → Gate → School → Hallway → River → Ceremony → Stage
  Đã có: fallingPetals (cánh phượng hình thìa có móng vàng, mép nhăn – vẽ canvas 44×32, 3 sắc đỏ cam + cánh cờ
  vàng chấm đỏ hiếm; rơi 16–30px/s, đung đưa + lật cánh).
  sparkle(scene, x, y, { count, spread, depth, size }): vài sao 4 cánh loé tắt quanh một điểm, mỗi lần loé đổi chỗ.
+ ripple(scene, x, y, {...}): vòng gợn nước. burst(scene, x, y, {...}): hạt vàng bung lên rồi rơi.
+ softGlow(scene, x, y, w, h, color, alpha): quầng sáng gradient mềm (dùng thay ellipse đặc – không lộ viền tròn).
+ rain(scene, { count, wind, onSplash }): mưa xiên gắn màn hình. windLeaves(scene, { count, wind, top, bottom }): lá bay theo gió.
 - River:
  - Thuyền cố định giữa màn hình, thế giới trôi ngược.
  - Parallax: núi xa 0.1x, vách đá 0.4x, nước 1x (TileSprite).
  - Nước: TileSprite nền + 2 dải gợn sóng trôi lệch tốc độ (luôn trôi nhẹ khi đứng yên),
  vệt phản chiếu vàng nhấp nháy, phản chiếu thuyền (flipY, alpha 0.25, tint teal).
  - Thuyền: bob y ±5px/1.6s + angle ±2° lệch pha.
- - Giữ ▶: nhịp chèo 800ms – oar sweep ±25° quanh tay cầm (sprite oar riêng),
+ - Giữ nút Chèo: nhịp chèo 800ms – oar sweep ±25° quanh tay cầm (sprite oar riêng),
  ripple tại lưỡi chèo, surge tốc độ rồi giảm; thả nút → giảm tốc quán tính ~1s; bọt sau đuôi.
 - Module: src/game/fx/motion.js (idleBreath, floatBob, sway, pulse),
  particles.js (sparkle, petals, fireworks, tears, ripple), transitions.js (fadeTo, flashWhite, zoomFromObject).
@@ -184,7 +224,7 @@ Thiếu file → console.warn + placeholder, không crash.
 Scale theo chiều cao mục tiêu trong world (nhân vật ~220px), không phụ thuộc kích thước file.
 
 - characters/: groom_idle, groom_wave, groom_big_smile, bride_idle, bride_wave, bride_big_smile,
- couple_wave, couple_pose, guest_male_idle, guest_male_walk_1..4, guest_male_boat,
+ couple_wave, couple_pose, groom_bow_1/2, bride_bow_1/2 (giao bái: 1 đứng quay vào nhau, 2 cúi; 384×512), guest_male_idle, guest_male_walk_1..4, guest_male_boat,
  guest_female_idle, guest_female_walk_1..4, guest_female_boat,
  mimi_happy, mimi_jump, mimi_surprised, mimi_cry, mimi_wave, mimi_walk_1..4, mimi_avatar
  (chưa có mimi_idle: key mimi_idle tạm trỏ tới mimi_happy trong assets.js)
@@ -194,12 +234,13 @@ Scale theo chiều cao mục tiêu trong world (nhân vật ~220px), không ph�
  gate_closed, gate_open (cổng Hallway), boat, oar, ring,
  tray_closed (mâm phủ khăn), tray_trau_cau, tray_banh_phu_the, tray_tra_mut, tray_ruou (mâm đã mở),
  lantern, song_hy, petal_red, petal_white.
- Chưa có file: boat, oar, tray_ruou.
+ Chưa có file: boat, oar.
 - backgrounds/: <scene>_far, <scene>_mid, <scene>_near với scene ∈ gate, school, hallway, river, ceremony;
  gate: far = trời (parallax 0.2, lặp), mid = sân + cổng (scrollFactor 1, vẽ 1 lần, thế giới rộng bằng ảnh mid = 2160px,
  cổng ở giữa ảnh → x 1080), near tắt.
  stage là 1 ảnh duy nhất (stage.webp).
-- audio/: bgm.m4a (đã có, tự tạo), bgm.mp3 (tuỳ chọn: bài bạn muốn dùng, được ưu tiên),
+- audio/: bgm_gate / bgm_school / bgm_hallway / bgm_river / bgm_ceremony / bgm_stage .m4a (đã có, tự tạo),
+ bgm_<scene>.mp3 hoặc bgm.mp3 (tuỳ chọn: bài bạn muốn dùng, được ưu tiên),
  sfx_meow / sfx_step / sfx_type / sfx_interact (.mp3|.m4a|.wav, tuỳ chọn – thay bản tổng hợp).
 - photos/: hallway_1..4 (tranh chibi: 1 ghế đá sân trường, 2 đi xe máy, 3 biển, 4 nấu ăn), real_school, real_proposal
  (chưa có real_school, real_proposal).
@@ -245,7 +286,9 @@ Scale theo chiều cao mục tiêu trong world (nhân vật ~220px), không ph�
     hiệu ứng âm thanh (bước chân, gõ chữ, nút, mèo gợi ý) chung nút tắt; mũi tên mép màn hình; xưng anh/chị theo giới tính
 - [x] Step 4 – HallwayScene (nhân vật sau hàng cột, tranh treo, chìa khoá giấu trong chậu hoa cạnh cổng, HUD chìa, cổng rung/mở + flash, gợi ý ◀ + Mimi nhắc 10s);
     sparkle (particles.js), âm chime/locked, TriggerSystem blink/canGuide, StoryScene.say, ?scene= khi dev
-- [ ] Step 5 – RiverScene + CeremonyScene
+- [x] Step 5 – RiverScene (chèo thuyền, nhẫn, StoryCard cầu hôn, ảnh dọc) + CeremonyScene (4 mâm quả, đèn lồng, cô dâu chú rể);
+    once / options trong story.json, ripple / burst / softGlow, âm splash;
+    nút "Chèo" ở River, nhẫn bay lên giữa màn hình, tiếng chèo rẽ nước, nhạc nền riêng từng scene (crossfade)
 - [ ] Step 6 – Apps Script + api.js
 - [ ] Step 7 – StageScene + RSVP
 - [ ] Step 8 – Hiệu ứng, nhạc, tối ưu mobile, OG meta, deploy (nhớ MODE = 'release')

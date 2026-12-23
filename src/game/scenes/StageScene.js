@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { COLORS, BASE_WIDTH, GAME_HEIGHT } from '../config.js';
 import wedding from '../../data/wedding.json';
 import { mountUI } from '../../ui/overlay.js';
+import { setSceneMusic } from '../../ui/audio.js';
 
 /**
  * Placeholder màn kết: nút Tham gia → RSVP sẽ làm ở bước sau.
@@ -22,6 +23,7 @@ export default class StageScene extends Phaser.Scene {
     this.addText(GAME_HEIGHT / 2 + 50, 'StageScene (placeholder thiệp mời)', 30, '#FFFFFF');
     this.cameras.main.setBackgroundColor(COLORS.night);
     this.cameras.main.fadeIn(300);
+    setSceneMusic('Stage'); // bài valse tiệc cưới
 
     if (data.returnTo && this.scene.get(data.returnTo)) this.addBackButton(data.returnTo);
   }

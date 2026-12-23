@@ -56,6 +56,36 @@
   pointer-events: none;
 }
 
+/* Nút "Chèo" (River): to cỡ ◀ ▶, giữ để chèo; nhịp nhún như mái chèo khi đang giữ */
+.ctl--row {
+  gap: 10px;
+  min-width: 156px;
+  min-height: 72px;
+  padding: 0 28px 0 22px;
+  font-size: 24px;
+}
+
+.ctl__oar {
+  width: 30px;
+  height: 30px;
+  fill: var(--pink);
+  stroke: var(--brown);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.ctl--row.is-down .ctl__oar {
+  animation: ctl-oar 0.8s ease-in-out infinite;
+}
+
+@keyframes ctl-oar {
+  50% {
+    rotate: -28deg;
+  }
+}
+
 /* Viên thuốc có chữ */
 .ctl--pill {
   display: inline-flex;
@@ -180,6 +210,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ctl--interact.is-visible,
+  .ctl--row.is-down .ctl__oar,
   .dialog-backdrop,
   .dialog-card,
   .rotate__icon {

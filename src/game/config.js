@@ -27,7 +27,7 @@ export const GROUND_Y = {
   Gate: 0.86,
   School: 0.86,
   Hallway: 0.845, // khách đi sau lan can (lớp mid): chân khuất sau hàng con tiện, vẫn thấy rõ người
-  River: 0.86,
+  River: 0.84, // mớn nước của thuyền
   Ceremony: 0.86,
 };
 

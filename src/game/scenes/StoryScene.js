@@ -15,6 +15,7 @@ import { playDialog } from '../../ui/DialogBox.js';
 import { showPhoto } from '../../ui/PhotoViewer.js';
 import { gameRectToUI, setUIState } from '../../ui/overlay.js';
 import { playSfx } from '../../ui/sfx.js';
+import { setSceneMusic } from '../../ui/audio.js';
 
 /** Mặc định cho từng lớp; scene con ghi đè qua options.layers. */
 const DEFAULT_LAYERS = {
@@ -166,10 +167,12 @@ export default class StoryScene extends Phaser.Scene {
   async viewPhoto(item, target) {
     lockControls(true);
     try {
+      const source = this.textures.exists(item.photo) ? this.textures.get(item.photo).getSourceImage() : null;
       await showPhoto({
         src: ASSETS[item.photo] ?? item.photo,
         caption: fillTemplate(item.caption ?? ''), // caption cũng dùng được {groom}, {bride}...
         from: target ? this.screenRect(target) : undefined,
+        aspect: source ? source.width / source.height : 1, // ảnh dọc → khung dọc
       });
     } finally {
       lockControls(false);
@@ -214,18 +217,28 @@ export default class StoryScene extends Phaser.Scene {
     this.scene.sleep();
   }
 
+  /**
+   * Hiện nút điều khiển theo trạng thái scene: rowControls (River, chỉ đi tới) → một nút "Chèo" thay cho ◀ ▶;
+   * canMove === false → ẩn nút đi (vd. thuyền đã tới nơi).
+   */
+  showControls() {
+    controls.show({ skip: () => this.skipToCard(), row: this.rowControls === true, move: this.canMove !== false });
+  }
+
   bindLifecycle() {
-    const showControls = () => controls.show({ skip: () => this.skipToCard() });
+    const showControls = () => this.showControls();
     const onSleep = () => {
       controls.hide();
       setUIState('is-suspended', true); // giấu thoại/ảnh đang mở dở
     };
     const onWake = () => {
       setUIState('is-suspended', false);
+      setSceneMusic(this.scene.key); // quay lại từ Stage: bài của scene phát tiếp
       showControls();
       this.triggers.refresh();
     };
     showControls();
+    setSceneMusic(this.scene.key); // mỗi scene một bài nhạc nền (crossfade)
     this.events.on(Phaser.Scenes.Events.PAUSE, controls.releaseAll); // xoay máy giữa lúc đang giữ nút
     this.events.on(Phaser.Scenes.Events.SLEEP, onSleep);
     this.events.on(Phaser.Scenes.Events.WAKE, onWake);
@@ -253,7 +266,7 @@ export default class StoryScene extends Phaser.Scene {
   }
 
   addLayer(name) {
-    const { visible, alpha, tint, blur, cropBottom, factor } = this.options.layers[name];
+    const { visible, alpha, tint, blur, cropBottom, factor, mirror } = this.options.layers[name];
     if (!visible) return;
     let key = `${this.scene.key.toLowerCase()}_${name}`;
     if (!this.textures.exists(key)) return this.addFallback(name);
@@ -261,7 +274,8 @@ export default class StoryScene extends Phaser.Scene {
 
     const source = this.textures.get(key).getSourceImage();
     const width = Math.round(source.width * (GAME_HEIGHT / source.height));
-    const total = factor < 1 ? this.layerWidth(factor) : width; // lớp trôi chậm thì lặp cho phủ kín; mid/near vẽ một lần
+    // lớp trôi chậm (far) hoặc nhanh hơn thế giới (near > 1) thì lặp cho phủ kín; factor 1 vẽ một lần
+    const total = factor !== 1 ? this.layerWidth(factor) : width;
     for (let x = 0; x < total; x += width) {
       const image = this.add
         .image(x, 0, key)
@@ -272,6 +286,7 @@ export default class StoryScene extends Phaser.Scene {
         .setTint(tint)
         .setDepth(DEPTH[name]);
       if (cropBottom) image.setCrop(0, source.height * (1 - cropBottom), source.width, source.height * cropBottom);
+      if (mirror && (x / width) % 2 === 1) image.setFlipX(true); // lặp kiểu soi gương để không lộ đường nối
     }
   }
 

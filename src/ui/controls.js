@@ -10,6 +10,7 @@ let onInteract = null;
 let onSkip = null;
 let buttons = null;
 let hideTimer = 0;
+let rowMode = false; // River: một nút "Chèo" thay cho ◀ ▶ (giữ = chèo tới)
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -23,6 +24,24 @@ function arrowIcon(direction) {
   path.setAttribute('d', direction < 0 ? 'M14.5 5.5 8 12l6.5 6.5' : 'M9.5 5.5 16 12l-6.5 6.5');
   svg.append(path);
   return svg;
+}
+
+/** Nút "Chèo": mái chèo nhỏ + chữ. */
+function rowContent() {
+  const fragment = document.createDocumentFragment();
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', 'ctl__oar');
+  const shaft = document.createElementNS(SVG_NS, 'path');
+  shaft.setAttribute('d', 'M5 4 15.5 14.5');
+  const blade = document.createElementNS(SVG_NS, 'path');
+  blade.setAttribute('d', 'M14 13c1.6-1.6 3.6-1.4 5 0s1.6 3.4 0 5-3.4 1.4-5 0-1.6-3.4 0-5Z');
+  svg.append(shaft, blade);
+  const label = document.createElement('span');
+  label.textContent = 'Chèo';
+  fragment.append(svg, label);
+  return fragment;
 }
 
 function createButton(className, content, label, zone) {
@@ -42,6 +61,7 @@ function refresh() {
   if (!buttons) return;
   buttons.left.classList.toggle('is-down', held.left.size > 0);
   buttons.right.classList.toggle('is-down', held.right.size > 0);
+  buttons.row.classList.toggle('is-down', held.right.size > 0);
 }
 
 function releaseAll() {
@@ -89,8 +109,10 @@ async function askSkip() {
 }
 
 function onKey(e) {
-  if (isConfirmOpen() || e.target.closest?.('input, textarea, select') || buttons.left.hidden) return;
-  const side = { ArrowLeft: 'left', ArrowRight: 'right' }[e.code];
+  if (isConfirmOpen() || e.target.closest?.('input, textarea, select') || buttons.skip.hidden) return; // ngoài scene chơi
+  // Chế độ chèo: → (hoặc ↑) = chèo, không có lùi
+  const keys = rowMode ? { ArrowRight: 'right', ArrowUp: 'right' } : { ArrowLeft: 'left', ArrowRight: 'right' };
+  const side = buttons.left.hidden && buttons.row.hidden ? undefined : keys[e.code]; // nút đi đang ẩn → phím đi cũng tắt
   if (!side && e.code !== 'Space') return;
   e.preventDefault();
   if (e.type === 'keyup') held[side]?.delete('key');
@@ -103,11 +125,13 @@ export function initControls() {
   buttons = {
     left: createButton('ctl--round', arrowIcon(-1), 'Lùi', 'bottom-left'),
     right: createButton('ctl--round', arrowIcon(1), 'Tới', 'bottom-left'),
+    row: createButton('ctl--pill ctl--row', rowContent(), 'Chèo thuyền (giữ để chèo)', 'bottom-left'),
     interact: createButton('ctl--pill ctl--interact', '', 'Tương tác', 'bottom-right'),
     skip: createButton('ctl--pill ctl--skip', 'Xem thiệp ngay ›', 'Bỏ qua câu chuyện, xem thiệp', 'top-right'),
   };
   bindHold(buttons.left, 'left');
   bindHold(buttons.right, 'right');
+  bindHold(buttons.row, 'right');
   bindPress(buttons.interact, 'pointerdown', interact);
   bindPress(buttons.skip, 'pointerup', askSkip);
 
@@ -126,17 +150,20 @@ export const controls = {
     return (held.right.size ? 1 : 0) - (held.left.size ? 1 : 0);
   },
 
-  /** Hiện nút đi + Bỏ qua (scene chơi). */
-  show({ skip } = {}) {
+  /** Hiện nút đi (◀ ▶, hoặc nút "Chèo" khi row: true; move: false = ẩn nút đi) + Bỏ qua (scene chơi). */
+  show({ skip, row = false, move = true } = {}) {
     onSkip = skip ?? null;
-    buttons.left.hidden = buttons.right.hidden = false;
+    rowMode = row;
+    releaseAll();
+    buttons.left.hidden = buttons.right.hidden = row || !move;
+    buttons.row.hidden = !row || !move;
     buttons.skip.hidden = !skip;
   },
 
   hide() {
     releaseAll();
     this.hideInteract();
-    buttons.left.hidden = buttons.right.hidden = buttons.skip.hidden = true;
+    buttons.left.hidden = buttons.right.hidden = buttons.row.hidden = buttons.skip.hidden = true;
   },
 
   showInteract(label, handler) {
@@ -167,5 +194,5 @@ export const controls = {
 export function lockControls(value) {
   locked = value;
   if (value) releaseAll();
-  for (const key of ['left', 'right', 'interact']) buttons[key].disabled = value;
+  for (const key of ['left', 'right', 'row', 'interact']) buttons[key].disabled = value;
 }

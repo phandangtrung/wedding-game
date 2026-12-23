@@ -5,6 +5,8 @@ import BootScene from './game/scenes/BootScene.js';
 import GateScene from './game/scenes/GateScene.js';
 import SchoolScene from './game/scenes/SchoolScene.js';
 import HallwayScene from './game/scenes/HallwayScene.js';
+import RiverScene from './game/scenes/RiverScene.js';
+import CeremonyScene from './game/scenes/CeremonyScene.js';
 import StageScene from './game/scenes/StageScene.js';
 import { initOverlay } from './ui/overlay.js';
 import { initControls } from './ui/controls.js';
@@ -23,7 +25,7 @@ const game = new Phaser.Game({
     width: getGameWidth(),
     height: GAME_HEIGHT,
   },
-  scene: [BootScene, GateScene, SchoolScene, HallwayScene, StageScene],
+  scene: [BootScene, GateScene, SchoolScene, HallwayScene, RiverScene, CeremonyScene, StageScene],
 });
 
 initOverlay(game);

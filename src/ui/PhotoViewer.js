@@ -16,8 +16,11 @@ function transformFrom(card, from) {
   return `translate(${dx}px, ${dy}px) scale(${scale})`;
 }
 
-/** src: đường dẫn ảnh; caption: chữ dưới ảnh; from: { x, y, width, height } trong #ui (tuỳ chọn). */
-export function showPhoto({ src, caption, from }) {
+/**
+ * src: đường dẫn ảnh; caption: chữ dưới ảnh; from: { x, y, width, height } trong #ui (tuỳ chọn);
+ * aspect: rộng / cao của ảnh (mặc định 1 = khung vuông). Ảnh dọc (ảnh cầu hôn) thì khung dọc theo, không bị cắt.
+ */
+export function showPhoto({ src, caption, from, aspect = 1 }) {
   return new Promise((resolve) => {
     setUIState('is-modal', true);
     const layer = document.createElement('div');
@@ -29,6 +32,9 @@ export function showPhoto({ src, caption, from }) {
     card.className = 'photo-viewer__card';
     const frame = document.createElement('div');
     frame.className = 'photo-viewer__frame';
+    const ratio = Math.min(2, Math.max(0.4, aspect || 1));
+    frame.style.setProperty('--ratio', String(ratio));
+    if (ratio < 0.95) frame.style.setProperty('--max-h', '64vh');
     const img = document.createElement('img');
     img.className = 'photo-viewer__img';
     img.alt = caption ?? '';

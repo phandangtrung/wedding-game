@@ -83,6 +83,51 @@
       "mimiSpots": [
         { "x": 600, "facing": -1, "radius": 140, "label": "Nói chuyện", "dialogId": "hallway_mimi" }
       ]
+    },
+    "River": {
+      "walk": { "startX": 640, "maxX": 1450 },
+      "options": { "introDialog": "river_intro", "ringDialog": "river_ring" },
+      "triggers": [
+        {
+          "id": "ring", "x": 1450, "radius": 60, "label": "Nhặt nhẫn", "action": "proposal", "once": true,
+          "requires": ["arrived"],
+          "proposalText": "Em đồng ý bên cạnh anh cả đời nhé!",
+          "photo": "real_proposal", "caption": "Và chị Thuý đã nói: Đồng ý ❤️", "afterDialog": "river_after"
+        },
+        {
+          "id": "to_ceremony", "x": 1450, "radius": 60, "label": "Lên bờ", "action": "enter", "next": "Ceremony",
+          "requires": ["ring"]
+        }
+      ]
+    },
+    "Ceremony": {
+      "walk": { "startX": 200, "minX": 70, "maxX": 2080 },
+      "options": { "coupleX": 1084 },
+      "triggers": [
+        {
+          "id": "tray_1", "x": 416, "radius": 110, "label": "Xem mâm quả", "action": "tray",
+          "tray": "tray_trau_cau", "dialogId": "tray_trau_cau", "requires": ["mimi"]
+        },
+        {
+          "id": "tray_2", "x": 784, "radius": 110, "label": "Xem mâm quả", "action": "tray",
+          "tray": "tray_banh_phu_the", "dialogId": "tray_banh_phu_the", "requires": ["mimi"]
+        },
+        {
+          "id": "tray_3", "x": 1376, "radius": 110, "label": "Xem mâm quả", "action": "tray",
+          "tray": "tray_tra_mut", "dialogId": "tray_tra_mut", "requires": ["mimi"]
+        },
+        {
+          "id": "tray_4", "x": 1743, "radius": 110, "label": "Xem mâm quả", "action": "tray",
+          "tray": "tray_ruou", "dialogId": "tray_ruou", "requires": ["mimi"]
+        },
+        {
+          "id": "to_stage", "x": 2020, "radius": 110, "label": "Vào tiệc cưới", "action": "enter", "next": "Stage",
+          "requires": ["mimi"], "arrowY": 300
+        }
+      ],
+      "mimiSpots": [
+        { "x": 600, "facing": -1, "radius": 100, "label": "Nói chuyện", "dialogId": "ceremony_mimi" }
+      ]
     }
   },
   "dialogs": {
@@ -115,6 +160,35 @@
     ],
     "hallway_got_key": [
       { "speaker": "mimi", "emotion": "jump", "text": "Tìm thấy chìa khoá rồi! Mình quay lại mở cổng thôi {xung}!" }
+    ],
+    "river_intro": [
+      { "speaker": "mimi", "emotion": "wave", "text": "Mình lên thuyền đi dọc sông Nho Quế nha {xung}!" },
+      { "speaker": "mimi", "emotion": "happy", "text": "{Xung} giữ nút \"Chèo\" để chèo thuyền nhé. Hoàng hôn ở đây đẹp lắm luôn!" }
+    ],
+    "river_ring": [
+      { "speaker": "mimi", "emotion": "surprised", "text": "Ơ kìa {xung}, có gì lấp lánh dưới nước kìa!" }
+    ],
+    "river_after": [
+      { "speaker": "mimi", "emotion": "cry", "text": "Hu hu… cảm động quá đi mất!" },
+      { "speaker": "mimi", "emotion": "cry", "text": "Chính ở dòng sông này, anh {groom} đã cầu hôn chị {bride} đó {xung}." },
+      { "speaker": "mimi", "emotion": "happy", "text": "Mình lên bờ đi tới lễ cưới thôi!" }
+    ],
+    "ceremony_mimi": [
+      { "speaker": "mimi", "emotion": "jump", "text": "Tới lễ cưới rồi nè {xung}! Anh {groom} và chị {bride} đứng ở giữa gian kia kìa!" },
+      { "speaker": "mimi", "emotion": "happy", "text": "Em mở 4 mâm quả cho {xung} xem nha! Lại gần mâm nào em kể về mâm đó." },
+      { "speaker": "mimi", "emotion": "wave", "text": "Xem xong thì đi tiếp sang bên phải để vào tiệc cưới nhé!" }
+    ],
+    "tray_trau_cau": [
+      { "speaker": "mimi", "emotion": "happy", "text": "Trầu cau – tình nghĩa vợ chồng gắn bó!" }
+    ],
+    "tray_banh_phu_the": [
+      { "speaker": "mimi", "emotion": "happy", "text": "Bánh phu thê – chúc anh chị keo sơn bên nhau!" }
+    ],
+    "tray_tra_mut": [
+      { "speaker": "mimi", "emotion": "jump", "text": "Trà mứt – ngọt như tình yêu anh chị đó!" }
+    ],
+    "tray_ruou": [
+      { "speaker": "mimi", "emotion": "wave", "text": "Rượu – để hai họ nâng ly chúc mừng!" }
     ]
   }
 }

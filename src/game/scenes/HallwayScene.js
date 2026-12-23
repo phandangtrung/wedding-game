@@ -6,7 +6,7 @@
 import Phaser from 'phaser';
 import { COLORS } from '../config.js';
 import { pulse, sway, reducedMotion } from '../fx/motion.js';
-import { sparkle } from '../fx/particles.js';
+import { sparkle, softGlow } from '../fx/particles.js';
 import StoryScene, { DEPTH } from './StoryScene.js';
 import { playSfx } from '../../ui/sfx.js';
 import { isDialogOpen } from '../../ui/DialogBox.js';
@@ -67,7 +67,7 @@ export default class HallwayScene extends StoryScene {
     const hook = this.ground - hookY;
     const holder = this.add.container(item.x, hook).setDepth(LAYER.paintings);
 
-    const glow = this.add.ellipse(0, drop, 200, 230, COLORS.lamp, 0.5).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
+    const glow = softGlow(this, 0, drop, 280, 320, COLORS.lamp).setAlpha(0);
     const cords = this.add.graphics();
     const frameTop = drop - (128 - 42) * scale;
     cords.lineStyle(2.5, CORD).lineBetween(-36, frameTop + 6, 0, 0).lineBetween(36, frameTop + 6, 0, 0);
@@ -131,9 +131,7 @@ export default class HallwayScene extends StoryScene {
     }
     this.pot.setDepth(LAYER.pot);
     this.potTop = potTop;
-    this.potGlow = this.add
-      .ellipse(item.x, potTop - 55, 180, 190, COLORS.lamp, 0.5)
-      .setBlendMode(Phaser.BlendModes.ADD)
+    this.potGlow = softGlow(this, item.x, potTop - 55, 260, 270, COLORS.lamp, 0.5)
       .setDepth(LAYER.potFx)
       .setVisible(false);
     this.potSparkle = sparkle(this, item.x, potTop - 70, { depth: LAYER.potFx, spread: 55, count: 5 }).setVisible(false);
@@ -157,9 +155,7 @@ export default class HallwayScene extends StoryScene {
   }
 
   addGate(item) {
-    this.gateGlow = this.add
-      .ellipse(item.x, this.ground - GATE.glowY, 330, 380, COLORS.lamp, 0.3)
-      .setBlendMode(Phaser.BlendModes.ADD)
+    this.gateGlow = softGlow(this, item.x, this.ground - GATE.glowY, 460, 520, COLORS.lamp, 0.3)
       .setDepth(LAYER.gateGlow);
     if (!reducedMotion()) {
       this.gateGlowPulse = this.tweens.add({

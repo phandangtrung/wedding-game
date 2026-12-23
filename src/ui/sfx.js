@@ -1,16 +1,16 @@
 // Hiệu ứng âm thanh: tổng hợp bằng Web Audio (không cần file). Tắt nút ♪ là tắt luôn.
 // Muốn dùng file ghi âm thật thì đặt public/assets/audio/sfx_<tên>.mp3 (hoặc .m4a / .wav) – game tự ưu tiên file.
 //   tên: step (bước chân), type (gõ chữ), interact (bấm nút tương tác), meow (mèo kêu),
-//        chime (lấp lánh: nhặt chìa khoá, mở cổng), locked (cổng khoá lạch cạch)
+//        chime (lấp lánh: nhặt chìa khoá, mở cổng), locked (cổng khoá lạch cạch), splash (mái chèo rẽ nước)
 import { getAudioContext, isSoundOn, onAudioUnlocked, findAudioFile } from './audio.js';
 
 /**
  * Âm lượng bản tổng hợp (nhạc nền 0.2 ≈ đỉnh -17 dBFS). Đo bằng OfflineAudioContext:
  * step/type nhẹ hơn nhạc một chút, interact/meow rõ hơn nhạc.
  */
-export const VOLUME = { step: 0.45, type: 0.22, interact: 0.55, meow: 1.3, chime: 0.42, locked: 0.7 };
+export const VOLUME = { step: 0.45, type: 0.22, interact: 0.55, meow: 1.3, chime: 0.42, locked: 0.7, splash: 0.85 };
 /** Âm lượng khi dùng file ghi âm (file thường đã chuẩn hoá gần 0 dBFS). */
-const RECORDED_VOLUME = { step: 0.25, type: 0.2, interact: 0.5, meow: 0.5, chime: 0.5, locked: 0.5 };
+const RECORDED_VOLUME = { step: 0.25, type: 0.2, interact: 0.5, meow: 0.5, chime: 0.5, locked: 0.5, splash: 0.4 };
 const NAMES = Object.keys(VOLUME);
 
 const rand = (min, max) => min + Math.random() * (max - min);
@@ -155,6 +155,83 @@ export const SYNTH = { // export để đo âm lượng khi chỉnh (không dùn
       knock.start(at);
       knock.stop(at + 0.12);
     });
+  },
+
+  /**
+   * Mái chèo rẽ nước (không có tiếng "bịch" trầm):
+   * 1) lưỡi chèo cắm xuống: tiếng "xẹt" cao, rất ngắn;
+   * 2) kéo chèo: tiếng "xoàaa" nước bị rẽ – nhiễu qua bộ lọc cộng hưởng trượt lên rồi xuống,
+   *    rung lục bục 14–20Hz như nước cuộn quanh mái chèo, lên chậm, tắt dần ~0.8s;
+   * 3) nhấc chèo: vài giọt nước nhỏ "tóc tóc" (sine vút lên rất nhanh – tiếng bọt nước).
+   */
+  splash(ctx, out, volume) {
+    const t = ctx.currentTime;
+    const noiseSource = (rate = 1) => {
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffer(ctx);
+      src.loop = true; // buffer 0.5s, tiếng kéo dài hơn
+      src.playbackRate.value = rate;
+      return src;
+    };
+
+    // 1) cắm chèo
+    const entry = noiseSource(rand(0.9, 1.1));
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 2600;
+    const eEnv = envelope(ctx, volume * 0.35, 0.01, 0.12, t);
+    entry.connect(hp).connect(eEnv).connect(out);
+    entry.start(t, rand(0, 0.4));
+    entry.stop(t + 0.2);
+
+    // 2) kéo chèo rẽ nước
+    const dur = rand(0.72, 0.85);
+    const swish = noiseSource(rand(0.85, 1));
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.value = 2.2;
+    const f0 = rand(620, 720);
+    bp.frequency.setValueAtTime(f0, t);
+    bp.frequency.exponentialRampToValueAtTime(f0 * 1.75, t + dur * 0.35);
+    bp.frequency.exponentialRampToValueAtTime(f0 * 0.8, t + dur);
+    const gurgle = ctx.createOscillator();
+    gurgle.frequency.value = rand(14, 20);
+    const depth = ctx.createGain();
+    depth.gain.value = 260;
+    gurgle.connect(depth).connect(bp.frequency);
+    const air = ctx.createBiquadFilter(); // lớp hơi nước cao, mỏng
+    air.type = 'bandpass';
+    air.frequency.value = 3800;
+    air.Q.value = 0.7;
+    const airGain = ctx.createGain();
+    airGain.gain.value = 0.22;
+    const sEnv = ctx.createGain();
+    sEnv.gain.setValueAtTime(0.0001, t);
+    sEnv.gain.exponentialRampToValueAtTime(volume, t + 0.16);
+    sEnv.gain.setValueAtTime(volume, t + dur * 0.45);
+    sEnv.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    swish.connect(bp).connect(sEnv);
+    swish.connect(air).connect(airGain).connect(sEnv);
+    sEnv.connect(out);
+    swish.start(t + 0.03, rand(0, 0.4));
+    gurgle.start(t);
+    swish.stop(t + dur + 0.05);
+    gurgle.stop(t + dur + 0.05);
+
+    // 3) giọt nước rơi khi nhấc chèo
+    const drops = 2 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < drops; i += 1) {
+      const at = t + dur * 0.55 + rand(0, 0.35) + i * 0.05;
+      const f = rand(900, 1700);
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, at);
+      osc.frequency.exponentialRampToValueAtTime(f * rand(1.5, 2), at + 0.045);
+      const dEnv = envelope(ctx, volume * rand(0.12, 0.22), 0.003, 0.05, at);
+      osc.connect(dEnv).connect(out);
+      osc.start(at);
+      osc.stop(at + 0.08);
+    }
   },
 
   /**

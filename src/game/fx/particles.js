@@ -1,4 +1,5 @@
 // Hạt trang trí nhẹ, tự vẽ texture bằng code (không cần file ảnh).
+import Phaser from 'phaser';
 import { reducedMotion } from './motion.js';
 
 const rand = (min, max) => min + Math.random() * (max - min);
@@ -207,4 +208,215 @@ export function sparkle(scene, x, y, { count = 4, spread = 46, depth = 5, size =
     });
   }
   return holder;
+}
+
+/** Vòng gợn nước: elip viền sáng nở ra rồi mờ (chỗ mái chèo, nhẫn trồi lên...). */
+export function ripple(scene, x, y, { depth = 5, width = 70, color = 0xe9fbff, scale = 2.2, duration = 900 } = {}) {
+  const ring = scene.add.ellipse(x, y, width, width * 0.28).setStrokeStyle(2.5, color, 0.85).setDepth(depth);
+  ring.isFilled = false;
+  scene.tweens.add({
+    targets: ring,
+    scaleX: scale,
+    scaleY: scale * 0.85,
+    alpha: 0,
+    duration: reducedMotion() ? 300 : duration,
+    ease: 'Sine.out',
+    onComplete: () => ring.destroy(),
+  });
+  return ring;
+}
+
+/** Hạt vàng bung ra rồi rơi (mở mâm quả, nhặt được đồ...). Giảm chuyển động: chỉ loé sáng. */
+export function burst(scene, x, y, { depth = 6, count = 14, colors = [0xffd58a, 0xe8b04b, 0xfff4dc], spread = 160 } = {}) {
+  const key = sparkleTexture(scene);
+  if (reducedMotion()) {
+    const flash = scene.add.image(x, y, key).setDepth(depth).setScale(1.6).setBlendMode('ADD');
+    scene.tweens.add({ targets: flash, alpha: 0, duration: 500, onComplete: () => flash.destroy() });
+    return;
+  }
+  for (let i = 0; i < count; i += 1) {
+    const angle = rand(-Math.PI * 0.95, -Math.PI * 0.05); // nửa trên
+    const speed = rand(spread * 0.5, spread);
+    const dot = scene.add
+      .image(x, y, key)
+      .setDepth(depth)
+      .setScale(rand(0.35, 0.6))
+      .setTint(colors[i % colors.length])
+      .setBlendMode('ADD');
+    const vx = Math.cos(angle) * speed;
+    const vy = Math.sin(angle) * speed;
+    scene.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: rand(700, 1000),
+      onUpdate: (tween) => {
+        const t = tween.getValue();
+        dot.setPosition(x + vx * t, y + vy * t + 260 * t * t); // rơi nhẹ theo trọng lực
+        dot.setAlpha(1 - t);
+      },
+      onComplete: () => dot.destroy(),
+    });
+  }
+}
+
+/** Texture quầng sáng tròn mờ dần ra mép (trắng, tô màu bằng tint). */
+function glowTexture(scene) {
+  const key = 'fx_glow';
+  if (scene.textures.exists(key)) return key;
+  const size = 128;
+  const texture = scene.textures.createCanvas(key, size, size);
+  const ctx = texture.context;
+  const c = size / 2;
+  const g = ctx.createRadialGradient(c, c, 0, c, c, c);
+  g.addColorStop(0, 'rgba(255, 255, 255, 1)');
+  g.addColorStop(0.35, 'rgba(255, 255, 255, 0.55)');
+  g.addColorStop(0.7, 'rgba(255, 255, 255, 0.15)');
+  g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  texture.refresh();
+  return key;
+}
+
+/**
+ * Quầng sáng mềm (không lộ viền tròn như ellipse đặc) – thay cho add.ellipse(..., ADD).
+ * Trả về container (scale = 1 là đúng cỡ width×height, nên tween scale/alpha như thường).
+ */
+export function softGlow(scene, x, y, width, height, color = 0xffd58a, alpha = 0.6) {
+  const image = scene.add.image(0, 0, glowTexture(scene)).setDisplaySize(width, height).setTint(color).setBlendMode('ADD');
+  return scene.add.container(x, y, [image]).setAlpha(alpha);
+}
+
+/**
+ * Mưa nhẹ: vệt mưa mảnh rơi xiên theo gió, gắn màn hình (scrollFactor 0). wind < 0: gió thổi sang trái.
+ * onSplash(x, y): gọi khi một giọt chạm mặt nước (toạ độ màn hình) – scene vẽ gợn nước. Giảm chuyển động: không mưa.
+ */
+export function rain(scene, { count = 70, depth = 20, wind = -0.22, speed = [620, 860], bottom, onSplash } = {}) {
+  if (reducedMotion()) return { destroy() {} };
+  const key = 'fx_raindrop';
+  if (!scene.textures.exists(key)) {
+    const texture = scene.textures.createCanvas(key, 3, 26);
+    const ctx = texture.context;
+    const g = ctx.createLinearGradient(0, 0, 0, 26);
+    g.addColorStop(0, 'rgba(235, 242, 255, 0)');
+    g.addColorStop(1, 'rgba(235, 242, 255, 0.95)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0.5, 0, 2, 26);
+    texture.refresh();
+  }
+  const camera = scene.cameras.main;
+  const floor = bottom ?? camera.height;
+  const angle = (Math.atan2(-wind, 1) * 180) / Math.PI; // nghiêng theo hướng rơi
+  const spawn = (drop, anywhere) => {
+    drop.x = rand(-40, camera.width + 120);
+    drop.y = anywhere ? rand(-30, floor) : rand(-80, -20);
+    drop.vy = rand(...speed);
+    drop.landY = rand(floor - 120, floor + 60); // chạm nước ở các độ sâu khác nhau → gợn nước rải đều
+    drop.setAlpha(rand(0.35, 0.65)).setScale(1, rand(0.8, 1.25));
+  };
+  const drops = Array.from({ length: count }, () => {
+    const drop = scene.add.image(0, 0, key).setScrollFactor(0).setDepth(depth).setAngle(angle);
+    spawn(drop, true);
+    return drop;
+  });
+  const update = (time, delta) => {
+    const dt = Math.min(delta, 50) / 1000;
+    for (const d of drops) {
+      d.y += d.vy * dt;
+      d.x += d.vy * wind * dt;
+      if (d.y >= d.landY) {
+        if (onSplash && Math.random() < 0.35) onSplash(d.x, d.landY);
+        spawn(d, false);
+      }
+    }
+  };
+  scene.events.on('update', update);
+  const destroy = () => {
+    scene.events.off('update', update);
+    drops.forEach((d) => d.destroy());
+  };
+  scene.events.once('shutdown', destroy);
+  return { destroy };
+}
+
+/** Lá cây (hình hạt dẻ có gân giữa), vẽ một lần mỗi màu. */
+function leafTexture(scene, name, fill, vein) {
+  const key = `fx_leaf_${name}`;
+  if (scene.textures.exists(key)) return key;
+  const w = 40;
+  const h = 22;
+  const texture = scene.textures.createCanvas(key, w, h);
+  const ctx = texture.context;
+  ctx.beginPath();
+  ctx.moveTo(2, h / 2);
+  ctx.quadraticCurveTo(w * 0.45, -2, w - 2, h / 2);
+  ctx.quadraticCurveTo(w * 0.45, h + 2, 2, h / 2);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.strokeStyle = vein;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(0, h / 2);
+  ctx.lineTo(w - 4, h / 2);
+  for (const t of [0.3, 0.5, 0.7]) {
+    ctx.moveTo(w * t, h / 2);
+    ctx.lineTo(w * t + 6, h / 2 - 5);
+    ctx.moveTo(w * t, h / 2);
+    ctx.lineTo(w * t + 6, h / 2 + 5);
+  }
+  ctx.stroke();
+  texture.refresh();
+  return key;
+}
+
+/** Vài chiếc lá bay ngang theo gió (gắn màn hình), chao lượn + lật. wind < 0: bay sang trái. */
+export function windLeaves(scene, { count = 6, depth = 20, wind = -1, top = 60, bottom = 520 } = {}) {
+  if (reducedMotion()) return { destroy() {} };
+  const keys = [
+    leafTexture(scene, 'green', '#6f9e3c', 'rgba(40, 70, 20, 0.6)'),
+    leafTexture(scene, 'lime', '#a8b94a', 'rgba(80, 90, 20, 0.6)'),
+    leafTexture(scene, 'amber', '#d9913a', 'rgba(120, 60, 10, 0.55)'),
+  ];
+  const camera = scene.cameras.main;
+  const spawn = (leaf, anywhere) => {
+    const fromRight = wind < 0;
+    leaf.x = anywhere ? rand(0, camera.width) : fromRight ? camera.width + rand(20, 160) : -rand(20, 160);
+    leaf.baseY = rand(top, bottom);
+    leaf.vx = wind * rand(90, 170);
+    leaf.vy = rand(4, 18); // chầm chậm hạ xuống
+    leaf.amp = rand(14, 34);
+    leaf.freq = rand(0.5, 1.1);
+    leaf.spin = rand(-160, 160);
+    leaf.flip = rand(1.2, 2.4);
+    leaf.phase = rand(0, Math.PI * 2);
+    leaf.age = 0;
+    leaf.size = rand(0.55, 0.85);
+    leaf.setTexture(Phaser.Utils.Array.GetRandom(keys));
+  };
+  const leaves = Array.from({ length: count }, () => {
+    const leaf = scene.add.image(0, 0, keys[0]).setScrollFactor(0).setDepth(depth).setAlpha(0.95);
+    spawn(leaf, true);
+    return leaf;
+  });
+  const update = (time, delta) => {
+    const dt = Math.min(delta, 50) / 1000;
+    for (const l of leaves) {
+      l.age += dt;
+      l.x += l.vx * dt;
+      l.baseY += l.vy * dt;
+      const t = l.age * Math.PI * 2;
+      l.y = l.baseY + Math.sin(t * l.freq + l.phase) * l.amp;
+      l.angle += l.spin * dt;
+      l.setScale(l.size * Math.max(0.2, Math.abs(Math.cos(t * l.flip * 0.5 + l.phase))), l.size);
+      if (l.x < -80 || l.x > camera.width + 200 || l.baseY > bottom + 120) spawn(l, false);
+    }
+  };
+  scene.events.on('update', update);
+  const destroy = () => {
+    scene.events.off('update', update);
+    leaves.forEach((l) => l.destroy());
+  };
+  scene.events.once('shutdown', destroy);
+  return { destroy };
 }

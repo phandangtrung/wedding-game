@@ -24,7 +24,7 @@ const EDGE_MARGIN = 44; // px từ mép màn hình tới mũi tên ở mép
 const ON_SCREEN_PAD = 30; // điểm cách mép khung nhìn hơn chừng này mới tính là "đã thấy"
 
 /** Cùng kiểu mũi tên nhưng nằm ngang, gắn vào màn hình (không trôi theo thế giới), nhún theo hướng cần đi. */
-function createEdgeArrow(scene, depth) {
+export function createEdgeArrow(scene, depth) {
   const holder = scene.add.container(0, 0).setScrollFactor(0).setDepth(depth).setVisible(false);
   const arrow = scene.add.graphics();
   arrow.fillStyle(COLORS.gold).lineStyle(4, 0x7a4a32);
@@ -40,7 +40,7 @@ export default class TriggerSystem {
   /**
    * items: [{ id, x, radius, label, kind: 'trigger' | 'mimi', requires?: [id], arrowY? (px trên mặt đất),
    *           edgeArrow? (mặc định true: điểm ngoài khung nhìn thì hiện mũi tên ở mép màn hình chỉ về phía đó),
-   *           blink? (mũi tên nhấp nháy) }]
+   *           blink? (mũi tên nhấp nháy), once? (làm xong thì tắt hẳn: không hiện nút nữa) }]
    * onActivate(item) → Promise<boolean | void>; trả false = chưa tính là xong (ví dụ chưa có scene kế).
    * canGuide(item) → boolean: scene tạm ẩn mũi tên của một điểm (ví dụ cổng khoá khi chưa có chìa).
    * canInteract(item) → boolean: scene tạm tắt hẳn một điểm (không hiện nút, không chọn), ví dụ tranh khi đang tìm chìa.
@@ -106,7 +106,9 @@ export default class TriggerSystem {
   }
 
   update(x) {
-    const available = this.items.filter((item) => this.isUnlocked(item) && this.canInteract(item));
+    const available = this.items.filter(
+      (item) => this.isUnlocked(item) && this.canInteract(item) && !(item.once && this.done.has(item.id)),
+    );
     const active = this.busy ? null : findActive(available, x);
     if (active !== this.active) {
       this.onFocus?.(active, this.active);
