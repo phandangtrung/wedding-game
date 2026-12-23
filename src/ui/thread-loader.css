@@ -1,0 +1,427 @@
+/* Màn tải "Mimi chạy trên sợi chỉ đỏ" (src/ui/ThreadLoader.js). Đơn vị cqh/cqw theo canvas (#ui là container). */
+
+.tloader {
+  --red: #c8102e;
+  --gold: #e8b04b;
+  --ink: rgba(255, 233, 200, 0.85);
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(55% 65% at 50% 45%, rgba(232, 60, 80, 0.26), transparent 70%),
+    radial-gradient(circle at 50% 50%, #4f0e1e, #24070f 78%);
+  opacity: 0;
+  transition: opacity 400ms ease;
+  cursor: default;
+}
+
+/* Hoa văn chìm: tim hồng nhạt rất mờ */
+.tloader::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(232, 176, 75, 0.1) 0.2cqh, transparent 0.26cqh);
+  background-size: 3.4cqh 3.4cqh;
+  mask-image: radial-gradient(75% 75% at 50% 50%, transparent 30%, #000);
+  pointer-events: none;
+}
+
+.tloader.is-shown {
+  opacity: 1;
+}
+
+.tloader.is-ready {
+  cursor: pointer;
+}
+
+.tloader.is-gone {
+  opacity: 0;
+  transition: opacity 700ms ease;
+  pointer-events: none;
+}
+
+.tloader__stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.tloader__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6cqh;
+  margin-bottom: 1cqh;
+}
+
+.tloader__names {
+  color: #f6cf7a;
+  font: 700 7.2cqh/1.15 'Dancing Script', cursive;
+  white-space: nowrap;
+  text-shadow: 0 0 2.4cqh rgba(232, 176, 75, 0.35), 0 0.3cqh 0.4cqh rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Sợi chỉ ---------- */
+.thread {
+  position: relative;
+  width: min(86cqw, 150cqh);
+  aspect-ratio: 1000 / 300;
+}
+
+.thread__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.thread__track {
+  fill: none;
+  stroke: rgba(255, 214, 190, 0.28);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 2 10;
+}
+
+.thread__line {
+  fill: none;
+  stroke: #e8243f;
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: 100;
+  filter: drop-shadow(0 0 4px rgba(255, 70, 90, 0.55));
+}
+
+/* ánh sáng chạy dọc phần chỉ đã có */
+.thread__shine {
+  fill: none;
+  stroke: rgba(255, 190, 200, 0.9);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: 100;
+  transform: translateY(-1.3px);
+}
+
+/* Nét viền hoạt hình (nâu đậm như viền ảnh chibi) */
+.thread__outline {
+  stroke: #5a2414;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+
+.thread__wrap {
+  fill: none;
+  stroke: #7d0a1f;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+
+.thread__spool {
+  transform-box: view-box;
+  animation: thread-spool-wobble 0.9s ease-in-out infinite;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.35));
+}
+
+.tloader.is-ready .thread__spool {
+  animation: none;
+}
+
+.thread__spool-gloss {
+  fill: rgba(255, 255, 255, 0.42);
+}
+
+.thread__heart {
+  transform-box: view-box;
+  animation: thread-heart-beat 1.6s ease-in-out infinite;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+}
+
+.thread__heart-line {
+  fill: none;
+  stroke: #5a2414;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 9 3 3 3 82;
+}
+
+.thread__heart-shine {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+}
+
+.thread__star {
+  fill: #ffe7a3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: thread-twinkle 1.5s ease-in-out infinite;
+}
+
+.tloader.is-ready .thread__heart {
+  animation: thread-heart-pop 700ms cubic-bezier(0.3, 1.6, 0.5, 1) both, thread-heart-beat 1.2s ease-in-out 700ms infinite;
+  filter: drop-shadow(0 0 10px rgba(255, 200, 90, 0.9)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+}
+
+/* Mimi: chân đặt trên sợi chỉ (left/top = điểm trên sợi chỉ), nghiêng theo độ dốc */
+.thread__mimi {
+  position: absolute;
+  height: 44%;
+  width: auto;
+  /* đầu sợi chỉ ở chân trước (Mimi kéo chỉ chạy tới) */
+  transform: translate(-74%, calc(-94% + var(--lift, 0%))) rotate(var(--tilt, 0deg));
+  transform-origin: 74% 94%;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 0.6cqh 0.6cqh rgba(0, 0, 0, 0.35));
+}
+
+.tloader.is-ready .thread__mimi {
+  height: 48%;
+  transform: translate(-62%, -94%);
+  animation: thread-mimi-hop 900ms ease-out both;
+}
+
+.tloader.is-cheer .thread__mimi {
+  animation: thread-mimi-cheer 450ms ease-out both;
+}
+
+.thread__fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.thread__trail,
+.thread__burst {
+  position: absolute;
+  color: #ff6b80;
+  font: 700 2.6cqh/1 system-ui, sans-serif;
+  transform: translate(-50%, -50%);
+}
+
+.thread__trail {
+  animation: thread-trail 1.4s ease-out forwards;
+}
+
+.thread__burst {
+  font-size: 2.4cqh;
+  color: #e8314c;
+  animation: thread-burst 1s cubic-bezier(0.2, 0.8, 0.3, 1) var(--delay) both;
+}
+
+.thread__burst:nth-child(3n) {
+  color: var(--gold);
+}
+
+/* ---------- Chữ + nút ---------- */
+.tloader__status {
+  min-height: 3.4cqh;
+  margin: 2cqh 0 0;
+  color: var(--ink);
+  font: 600 2.6cqh/1.3 ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tloader__title {
+  display: none;
+  margin: 0.5cqh 0 0;
+  color: #f6cf7a;
+  font: 700 4.8cqh/1.2 'Dancing Script', cursive;
+  text-align: center;
+}
+
+.tloader.is-ready .tloader__status {
+  display: none;
+}
+
+.tloader.is-ready .tloader__title {
+  display: block;
+  animation: tloader-pop 500ms ease-out 250ms both;
+}
+
+.tloader__open {
+  margin-top: 2.4cqh;
+}
+
+.tloader__open[hidden] {
+  display: none;
+}
+
+.tloader.is-ready .tloader__open {
+  animation: tloader-pop 500ms ease-out 450ms both, invite-breath 1.8s ease-in-out 1s infinite;
+}
+
+/* ---------- Cánh hoa rơi ---------- */
+.tloader__petals {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tloader__petal {
+  position: absolute;
+  top: -5cqh;
+  left: var(--x);
+  width: var(--size);
+  height: calc(var(--size) * 0.75);
+  border-radius: 80% 10% 80% 10%;
+  background: linear-gradient(135deg, #ef4a64, #b3122d);
+  opacity: 0.55;
+  animation: tloader-petal var(--dur) linear var(--delay) infinite;
+}
+
+.tloader__petal.is-pale {
+  background: linear-gradient(135deg, #fff, #f3d9de);
+  opacity: 0.5;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes tloader-petal {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate(var(--drift), 56cqh) rotate(200deg);
+  }
+  100% {
+    transform: translate(0, 112cqh) rotate(400deg);
+  }
+}
+
+@keyframes thread-spool-wobble {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes thread-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.6) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1) rotate(20deg);
+  }
+}
+
+@keyframes thread-heart-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.08);
+  }
+  30% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes thread-heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes thread-mimi-hop {
+  0% {
+    translate: 0 0;
+  }
+  35% {
+    translate: 0 -9cqh;
+  }
+  65% {
+    translate: 0 0;
+  }
+  80% {
+    translate: 0 -2cqh;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+
+@keyframes thread-mimi-cheer {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  45% {
+    translate: 0 -7cqh;
+  }
+}
+
+@keyframes thread-trail {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -260%) scale(1.1);
+  }
+}
+
+@keyframes thread-burst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15);
+  }
+}
+
+@keyframes tloader-pop {
+  from {
+    opacity: 0;
+    transform: translateY(1.5cqh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tloader__petals {
+    display: none;
+  }
+  .thread__heart,
+  .thread__spool,
+  .thread__star,
+  .tloader.is-ready .thread__heart,
+  .tloader.is-ready .thread__mimi,
+  .tloader.is-cheer .thread__mimi,
+  .tloader.is-ready .tloader__open {
+    animation: none;
+  }
+}

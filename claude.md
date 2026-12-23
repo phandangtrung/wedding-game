@@ -41,6 +41,17 @@
 
 ## 6. Cốt truyện & Scenes
 Boot → Gate → School → Hallway → River → Ceremony → Stage
+- Boot (màn tải = Mimi chạy trên sợi chỉ đỏ, src/ui/ThreadLoader.js + thread-loader.css, DOM + SVG): nền đỏ sẫm (cùng tông Gate, không chói),
+ tiêu đề "Happy Wedding Day" (chữ viết tay vàng), sợi chỉ đỏ (tơ hồng) uốn lượn từ cuộn chỉ gỗ (nét viền nâu, ×1.5 – SPOOL.scale, lắc nhẹ) tới trái tim kiểu phẳng viền lệch
+ (mảng màu lệch xuống phải, nét viền nâu lệch lên trái đứt 2 chỗ gần đáy trái, vệt sáng cong trắng; đập nhẹ + sao lấp lánh), đều vẽ SVG trong code; phần chỉ đỏ đậm dài ra theo %, Mimi chạy ở đầu sợi chỉ
+ (4 frame đổi theo quãng đường, nghiêng theo độ dốc, rơi tim nhỏ mỗi 10%) + "Mimi đang chạy đi lấy thiệp… N%", cánh hoa CSS rơi.
+ Ảnh Mimi bản nhỏ riêng cho màn tải: public/assets/loader/mimi_run_1..4 + mimi_jump (~15KB, tạo từ ảnh characters bằng sharp – đổi ảnh Mimi thì tạo lại).
+ % = 85% tải ảnh; font + loadGuest chạy SONG SONG từ preload (Apps Script mất ~3s). Tải ảnh xong mà khách chưa về →
+ loader.waiting("Mimi sắp tới nơi rồi…"), % bò chậm tới tối đa 97%; rồi ảnh đúng giới tính; tối thiểu 900ms.
+ Xong: Mimi chạy nốt tới tim → mimi_jump nhảy lên, tim loé sáng + bung tim nhỏ, "Thiệp của {Xung} {name} đây rồi!" (không có lời mời
+ → "Thiệp đã sẵn sàng!"), nút "Chạm để mở thiệp" (chạm đâu cũng được). Không lặp câu "Hành trình 10 năm…" (đã có ở School).
+ Cú chạm = thao tác đầu tiên → nhạc nền Gate vào ngay (Boot gọi setSceneMusic trước khi chạm để dò sẵn file) + meow + chime,
+ Mimi nhảy thêm cái nữa, mờ dần → Gate (onCardOut). Debug ?scene=… bỏ qua màn tải. Vùng nút góc trên phải z-index 7 (trên màn tải).
 - Gate (Mở đầu – Cổng hoa): cổng vòm Song Hỷ CÓ SẴN trong ảnh gate_mid (không vẽ cửa riêng), nút "Vào cổng";
  làm nổi bật bằng quầng sáng vàng nhịp thở sau lớp mid + mũi tên vàng nhún trong lòng vòm (ẩn khi đã tới).
  Mimi ở x 720 (bên trái, vùng nói chuyện không chồng lên vùng cổng).
@@ -183,7 +194,8 @@ Boot → Gate → School → Hallway → River → Ceremony → Stage
  nút ♪ Tắt là tắt HẾT (nhạc + hiệu ứng). step (bước chân, mỗi frame chạm đất walk_1/walk_3, 0.45),
  type (gõ chữ, cách 1 ký tự, 0.22), interact (bấm nút pill, "pi-póp", 0.55), meow (mèo con tổng hợp, 1.3),
  chime (chuông lấp lánh: chìa hiện ra, nhặt chìa, mở cổng, nhẫn, mở mâm, 0.42), locked (cổng khoá lạch cạch, 0.7),
- splash (mái chèo rẽ nước: "xẹt" cắm chèo → "xoàaa" nhiễu cộng hưởng trượt + rung lục bục ~0.8s → vài giọt nước, 0.85).
+ splash (mái chèo rẽ nước: "xẹt" cắm chèo → "xoàaa" nhiễu cộng hưởng trượt + rung lục bục ~0.8s → vài giọt nước, 0.85),
+ seal (dấu sáp vỡ "tách", 0.8), paper (giấy sột soạt, 0.6), whoosh ("vút", 0.5) – còn trong sfx.js, hiện chưa dùng (từ màn tải phong bì cũ).
  Mức đã đo (OfflineAudioContext): nhạc ×0.2 rms -31 dBFS; step/type ~-28; interact -19; meow -17.
  Hiệu ứng đi qua DynamicsCompressor chung để không vỡ tiếng khi chồng nhau.
  Có file public/assets/audio/sfx_<name>.mp3|m4a|wav thì dùng file thay bản tổng hợp.

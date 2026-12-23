@@ -1,16 +1,23 @@
 // Hiệu ứng âm thanh: tổng hợp bằng Web Audio (không cần file). Tắt nút ♪ là tắt luôn.
 // Muốn dùng file ghi âm thật thì đặt public/assets/audio/sfx_<tên>.mp3 (hoặc .m4a / .wav) – game tự ưu tiên file.
 //   tên: step (bước chân), type (gõ chữ), interact (bấm nút tương tác), meow (mèo kêu),
-//        chime (lấp lánh: nhặt chìa khoá, mở cổng), locked (cổng khoá lạch cạch), splash (mái chèo rẽ nước)
+//        chime (lấp lánh: nhặt chìa khoá, mở cổng), locked (cổng khoá lạch cạch), splash (mái chèo rẽ nước),
+//        seal (dấu sáp phong bì vỡ "tách"), paper (giấy sột soạt khi mở nắp), whoosh (thiệp trượt ra "vút")
 import { getAudioContext, isSoundOn, onAudioUnlocked, findAudioFile } from './audio.js';
 
 /**
  * Âm lượng bản tổng hợp (nhạc nền 0.2 ≈ đỉnh -17 dBFS). Đo bằng OfflineAudioContext:
  * step/type nhẹ hơn nhạc một chút, interact/meow rõ hơn nhạc.
  */
-export const VOLUME = { step: 0.45, type: 0.22, interact: 0.55, meow: 1.3, chime: 0.42, locked: 0.7, splash: 0.85 };
+export const VOLUME = {
+  step: 0.45, type: 0.22, interact: 0.55, meow: 1.3, chime: 0.42, locked: 0.7, splash: 0.85,
+  seal: 0.8, paper: 0.6, whoosh: 0.5,
+};
 /** Âm lượng khi dùng file ghi âm (file thường đã chuẩn hoá gần 0 dBFS). */
-const RECORDED_VOLUME = { step: 0.25, type: 0.2, interact: 0.5, meow: 0.5, chime: 0.5, locked: 0.5, splash: 0.4 };
+const RECORDED_VOLUME = {
+  step: 0.25, type: 0.2, interact: 0.5, meow: 0.5, chime: 0.5, locked: 0.5, splash: 0.4,
+  seal: 0.5, paper: 0.5, whoosh: 0.5,
+};
 const NAMES = Object.keys(VOLUME);
 
 const rand = (min, max) => min + Math.random() * (max - min);
@@ -287,6 +294,70 @@ export const SYNTH = { // export để đo âm lượng khi chỉnh (không dùn
     lfo.start(t);
     osc.stop(t + dur + 0.05);
     lfo.stop(t + dur + 0.05);
+  },
+
+  /** Dấu sáp phong bì vỡ: "tách" giòn (nhiễu dải cao rất ngắn) + nhịp trầm nhỏ. */
+  seal(ctx, out, volume) {
+    const t = ctx.currentTime;
+    for (const [delay, freq, peak] of [[0, 2600, 1], [0.035, 1700, 0.55]]) {
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffer(ctx);
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = freq;
+      bp.Q.value = 1.4;
+      const env = envelope(ctx, volume * peak, 0.002, 0.045, t + delay);
+      src.connect(bp).connect(env).connect(out);
+      src.start(t + delay, rand(0, 0.3), 0.08);
+    }
+    const thump = ctx.createOscillator();
+    thump.frequency.setValueAtTime(180, t);
+    thump.frequency.exponentialRampToValueAtTime(70, t + 0.08);
+    const tEnv = envelope(ctx, volume * 0.5, 0.003, 0.08, t);
+    thump.connect(tEnv).connect(out);
+    thump.start(t);
+    thump.stop(t + 0.12);
+  },
+
+  /** Giấy sột soạt khi nắp phong bì mở: chuỗi tiếng xột xoạt nhỏ dải cao, to dần rồi nhỏ (~0.5s). */
+  paper(ctx, out, volume) {
+    const t = ctx.currentTime;
+    const crinkles = 14;
+    for (let i = 0; i < crinkles; i += 1) {
+      const at = t + (i / crinkles) * 0.48 + rand(0, 0.02);
+      const shape = Math.sin((i / (crinkles - 1)) * Math.PI); // to dần rồi nhỏ
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffer(ctx);
+      src.playbackRate.value = rand(0.8, 1.2);
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'bandpass';
+      hp.frequency.value = rand(2200, 4200);
+      hp.Q.value = 0.9;
+      const env = envelope(ctx, volume * (0.25 + 0.75 * shape) * rand(0.6, 1), 0.004, rand(0.025, 0.06), at);
+      src.connect(hp).connect(env).connect(out);
+      src.start(at, rand(0, 0.4), 0.09);
+    }
+  },
+
+  /** Thiệp trượt ra khỏi phong bì: "vút" mềm (nhiễu qua bandpass quét lên). */
+  whoosh(ctx, out, volume) {
+    const t = ctx.currentTime;
+    const dur = 0.5;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer(ctx);
+    src.loop = true;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.value = 1.6;
+    bp.frequency.setValueAtTime(420, t);
+    bp.frequency.exponentialRampToValueAtTime(2400, t + dur);
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, t);
+    env.gain.exponentialRampToValueAtTime(volume, t + dur * 0.45);
+    env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(bp).connect(env).connect(out);
+    src.start(t);
+    src.stop(t + dur + 0.05);
   },
 };
 

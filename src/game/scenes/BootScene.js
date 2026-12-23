@@ -1,17 +1,26 @@
 import Phaser from 'phaser';
-import { COLORS, BASE_WIDTH, GAME_HEIGHT, IS_DEBUG } from '../config.js';
+import { IS_DEBUG } from '../config.js';
 import { preloadScene } from '../assets.js';
 import { loadFonts } from '../../ui/fonts.js';
-import { loadGuest } from '../../state.js';
+import { state, loadGuest, hasInvite } from '../../state.js';
+import { fillTemplate } from '../template.js';
+import { createThreadLoader } from '../../ui/ThreadLoader.js';
+import { setSceneMusic } from '../../ui/audio.js';
 
-const MIN_MS = 700; // giữ loading bar đủ lâu để không bị chớp
+const MIN_MS = 900; // giữ màn tải đủ lâu để viền vàng chạy hết, không bị chớp
+const ASSET_SHARE = 0.85; // phần % của tải ảnh; phần còn lại: font + thông tin khách + ảnh đúng giới tính
 
 /** Chỉ mode debug: ?scene=Hallway để vào thẳng một màn (nút Debug dùng cách này). Mode release luôn bắt đầu ở Gate. */
-function startScene(boot) {
+function wantedScene(boot) {
   const wanted = IS_DEBUG ? new URLSearchParams(window.location.search).get('scene') : null;
-  return wanted && boot.scene.get(wanted) ? wanted : 'Gate';
+  return wanted && boot.scene.get(wanted) ? wanted : null;
 }
+const startScene = (boot) => wantedScene(boot) ?? 'Gate';
 
+/**
+ * Màn tải = Mimi chạy trên sợi chỉ đỏ (src/ui/ThreadLoader.js). Tải xong → Mimi tới trái tim, "Chạm để mở thiệp":
+ * cú chạm này là thao tác đầu tiên → nhạc nền Gate vào ngay → mờ dần sang Gate. Debug ?scene=…: bỏ qua màn tải, vào thẳng.
+ */
 export default class BootScene extends Phaser.Scene {
   constructor() {
     super('Boot');
@@ -19,23 +28,36 @@ export default class BootScene extends Phaser.Scene {
 
   preload() {
     this.startedAt = performance.now();
-    this.progress = 0;
-    this.createLoadingBar();
-    this.load.on('progress', (value) => this.drawBar(value));
+    this.loader = createThreadLoader();
+    this.load.on('progress', (value) => this.loader.setProgress(value * ASSET_SHARE));
     preloadScene(this, 'Gate');
+    // Bắt đầu ngay, song song với tải ảnh: máy chủ Apps Script mất ~2–4s mỗi lần trả lời
+    this.fontsReady = loadFonts();
+    this.guestReady = loadGuest();
   }
 
-  create() {
-    const wait = Math.max(0, MIN_MS - (performance.now() - this.startedAt));
+  async create() {
     // chữ viết tay trong canvas (bảng School) cần font sẵn trước khi vẽ; thông tin khách (?code=) cần trước Gate để xưng hô + chọn nhân vật
-    const ready = Promise.all([loadFonts(), loadGuest()]);
-    this.tweens.addCounter({
-      from: this.progress,
-      to: 1,
-      duration: wait,
-      onUpdate: (tween) => this.drawBar(tween.getValue()),
-      onComplete: () => ready.then(() => this.loadGuestSprites().then(() => this.scene.start(startScene(this)))),
-    });
+    this.loader.waiting(this.guestReady && state.code ? 'Mimi sắp tới nơi rồi…' : null); // % nhích dần khi chờ
+    await Promise.all([
+      this.fontsReady,
+      this.guestReady,
+      new Promise((resolve) => setTimeout(resolve, Math.max(0, MIN_MS - (performance.now() - this.startedAt)))),
+    ]);
+    await this.loadGuestSprites();
+
+    const loader = this.loader;
+    const next = startScene(this);
+    if (wantedScene(this)) {
+      loader.destroy();
+      this.scene.start(next);
+      return;
+    }
+    // Chọn sẵn bài của scene đầu (dò file là bất đồng bộ) → cú chạm mở thiệp (thao tác đầu tiên) phát nhạc ngay trong sự kiện chạm
+    setSceneMusic(next);
+    await loader.ready({ label: hasInvite() ? fillTemplate('{Xung} {name}') : '' });
+    await loader.open({ onCardOut: () => this.scene.start(next) });
+    loader.destroy();
   }
 
   /** preload chạy trước khi biết khách (nam mặc định): khách nữ → tải thêm ảnh nhân vật đúng giới tính trước khi vào scene. */
@@ -47,39 +69,5 @@ export default class BootScene extends Phaser.Scene {
       this.load.once('complete', resolve);
       this.load.start();
     });
-  }
-
-  createLoadingBar() {
-    // Bố cục theo khung mốc, camera giữ nó ở giữa với mọi chiều rộng
-    const width = BASE_WIDTH;
-    const height = GAME_HEIGHT;
-    const center = () => this.cameras.main.centerOn(width / 2, height / 2);
-    center();
-    this.scale.on('resize', center);
-    this.events.once('shutdown', () => this.scale.off('resize', center));
-    this.barRect = { x: width * 0.25, y: height / 2, w: width * 0.5, h: 36 };
-
-    this.add
-      .text(width / 2, height / 2 - 80, 'Đang chuẩn bị thiệp...', {
-        fontFamily: 'system-ui, sans-serif',
-        fontSize: '34px',
-        color: '#FFFFFF',
-      })
-      .setOrigin(0.5);
-
-    this.bar = this.add.graphics();
-    this.drawBar(0);
-  }
-
-  drawBar(value) {
-    this.progress = value;
-    const { x, y, w, h } = this.barRect;
-    this.bar.clear();
-    this.bar.fillStyle(COLORS.white, 0.15).fillRoundedRect(x, y, w, h, h / 2);
-    if (value > 0) {
-      const fill = Math.max(h - 8, (w - 8) * value);
-      this.bar.fillStyle(COLORS.red).fillRoundedRect(x + 4, y + 4, fill, h - 8, (h - 8) / 2);
-    }
-    this.bar.lineStyle(4, COLORS.gold).strokeRoundedRect(x, y, w, h, h / 2);
   }
 }
