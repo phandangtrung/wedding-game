@@ -37,5 +37,5 @@ initOrientation(game);
 
 if (IS_DEBUG) {
   window.__game = game; // cho script thử tự động đọc/đặt trạng thái
-  if (import.meta.env.PROD) console.warn('[config] Bản build đang ở MODE = "debug" – đổi sang "release" trước khi gửi khách.');
+  if (import.meta.env.PROD) console.warn('[config] Bản build đang ở MODE = "debug" (VITE_MODE) – bản gửi khách phải là "release".');
 }

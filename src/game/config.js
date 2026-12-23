@@ -2,9 +2,10 @@
  * Chế độ chạy:
  *  - 'debug'  : khi làm game. Có nút "Debug" (nhảy thẳng tới scene bất kỳ), ?scene=, ?debug=1 (vẽ vùng tương tác),
  *               ?name= / ?honorific= / ?gender= để thử xưng hô, window.__game cho script thử tự động.
- *  - 'release': bản khách mời dùng – tắt hết những thứ trên. NHỚ đổi sang 'release' trước khi deploy.
+ *  - 'release': bản khách mời dùng – tắt hết những thứ trên.
+ * Tự chọn: `npm run dev` → debug, `npm run build` (CI deploy) → release. Ép chế độ khác: biến môi trường VITE_MODE=debug|release.
  */
-export const MODE = 'debug'; // 'debug' | 'release'
+export const MODE = import.meta.env.VITE_MODE || (import.meta.env.PROD ? 'release' : 'debug'); // 'debug' | 'release'
 export const IS_DEBUG = MODE === 'debug';
 
 // Chiều cao cố định, chiều rộng co giãn theo tỉ lệ màn hình để luôn phủ kín.

@@ -12,7 +12,8 @@
 ## 2. Stack
 - Vite + Phaser 3 (JavaScript) cho game; vanilla DOM/CSS overlay (div#ui) cho dialog, nút, popup.
 - Backend: Google Apps Script Web App + Google Sheet (tab `guests`) + Gmail (MailApp) báo admin.
-- Deploy: Vercel/Netlify, biến môi trường VITE_API_URL.
+- Deploy: GitHub Pages qua GitHub Actions (.github/workflows/deploy.yml) – push main là tự build + deploy.
+ Biến: secret VITE_API_URL; VITE_SITE_URL CI tự điền (og:image cần URL tuyệt đối). Hướng dẫn: README.md mục Deploy.
 
 ## 3. Thông tin cưới (src/data/wedding.json)
 - Chú rể: Đăng Trung. Cô dâu: Thanh Thuý.
@@ -178,13 +179,13 @@ Boot → Gate → School → Hallway → River → Ceremony → Stage
  src/game/TriggerSystem.js (điểm gần nhất, requires, mũi tên, nút pill), src/game/triggers.js (getSceneStory, getDialog,
  findActive). Scene con chỉ thêm phần riêng: createBehindMid / createProps / onFocus / handleAction / canGuide;
  say(dialogId) = thoại do scene tự gọi (gợi ý), ẩn mũi tên + nút pill như khi bấm tương tác.
- Mode debug/release: MODE trong src/game/config.js ('debug' | 'release', IS_DEBUG).
+ Mode debug/release: MODE trong src/game/config.js ('debug' | 'release', IS_DEBUG) – TỰ ĐỘNG: npm run dev = debug,
+ npm run build = release; ép bằng VITE_MODE.
  - debug: nút "Debug" (pill viền nét đứt) bên trái nút nhạc → bảng danh sách scene (lấy từ các scene đăng ký trong main.js,
    trừ Boot; scene đang chạy tô hồng) → chọn để vào thẳng (tải lại trang với ?scene=<Key>, giữ ?name/?gender...).
    Esc / chạm ra ngoài / "Đóng" để đóng; bảng mở thì phím không đi tới game. Code: src/ui/debugMenu.js.
    Cũng chỉ chạy ở debug: ?scene=, ?debug=1, ?name= / ?honorific= / ?gender=, window.__game.
- - release: bản khách mời dùng, tắt hết những thứ trên. ĐỔI sang 'release' trước khi deploy
-   (bản build còn để debug sẽ console.warn).
+ - release: bản khách mời dùng, tắt hết những thứ trên. Bản build tự là release (build với VITE_MODE=debug sẽ console.warn).
  Hallway/River/Ceremony/Stage: thêm mimiSpots khi làm scene (Hallway gần cổng/chìa khoá; River trên thuyền,
  truyền y sàn thuyền; Ceremony cạnh mâm quả; Stage cạnh sân khấu).
 - Nhạc nền: src/ui/audio.js, MỖI SCENE MỘT BÀI: setSceneMusic(sceneKey) (StoryScene gọi khi create + wake, StageScene khi create).
@@ -335,4 +336,5 @@ Scale theo chiều cao mục tiêu trong world (nhân vật ~220px), không ph�
     nút "Chèo" ở River, nhẫn bay lên giữa màn hình, tiếng chèo rẽ nước, nhạc nền riêng từng scene (crossfade)
 - [x] Step 6 – Apps Script + api.js (Code.gs + README deploy, api.js timeout/thử lại/lỗi thân thiện, mã giả khi debug, Boot tải khách trước Gate)
 - [x] Step 7 – StageScene + RSVP (mở màn đèn rọi, thiệp DOM theo side + đếm ngược + bản đồ + .ics, popup RSVP, ăn mừng, xoá watermark stage.webp)
-- [ ] Step 8 – Hiệu ứng, nhạc, tối ưu mobile, OG meta, deploy (nhớ MODE = 'release')
+- [x] Step 8 – Màn tải Mimi chạy trên sợi chỉ đỏ, thoại theo trend, tối ưu ảnh (25.8MB → 1MB: walk frame 512px, WebP q88),
+    OG meta + og.jpg 1200×630 + favicon, MODE tự động (dev = debug, build = release), CI/CD GitHub Actions → GitHub Pages khi push main
