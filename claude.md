@@ -15,7 +15,8 @@
  x-safari-https) → banner "Mở bằng trình duyệt để xem trọn vẹn nhé!" + hướng dẫn ⋯ → Mở trong Safari, nút thử Safari, "Sao chép link",
  "Xem luôn ở đây" (game vẫn chơi được trong webview). Banner gắn vào body (không xoay cùng khung game). Thử (debug): ?iab=ios | ?iab=android.
 - Ảnh xem trước khi gửi link: og:* trong index.html (og.jpg 1200×630, VITE_SITE_URL). Messenger/Zalo lưu cache preview –
- đổi ảnh thì làm mới bằng Facebook Sharing Debugger. Preview giống nhau cho mọi khách (trang tĩnh, không cá nhân hoá được).
+ đổi ảnh thì làm mới bằng Facebook Sharing Debugger. KHÔNG đặt og:url (Facebook dùng làm link chính → mất ?code=).
+ Cảnh báo "fb:app_id" trong Debugger bỏ qua được. Preview giống nhau cho mọi khách (trang tĩnh, không cá nhân hoá được).
 - Thời lượng chơi mục tiêu: ~3 phút. Có nút "Bỏ qua → Xem thiệp".
 
 ## 2. Stack
