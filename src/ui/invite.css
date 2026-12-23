@@ -1,0 +1,354 @@
+/* Thiệp mời (Stage) + popup RSVP. Kích thước theo chiều cao lớp UI (cqh: 1cqh = 1% chiều cao canvas) để
+   điện thoại ngang (~390px) và desktop (720px) trông như nhau. #ui là container (ui.css). */
+
+#ui > .invite-layer.invite-layer {
+  pointer-events: none; /* (lặp class để thắng "#ui > :not(.ui-zone)" trong ui.css nạp sau) lớp phủ cả màn hình: chỉ thẻ thiệp nhận chạm, nút góc (quay lại, nhạc) vẫn bấm được */
+}
+
+.invite-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2; /* dưới hộp thoại (3), popup (5) */
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 12cqh calc(4cqh + env(safe-area-inset-right, 0px)) 6cqh calc(4cqh + env(safe-area-inset-left, 0px));
+}
+
+.invite-card__nowrap {
+  white-space: nowrap;
+}
+
+.invite-card {
+  pointer-events: auto;
+  width: min(62cqh, 46%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 3.4cqh 3.6cqh 3cqh;
+  border: 0.5cqh solid var(--gold);
+  border-radius: 3.6cqh;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(255, 213, 138, 0.25), transparent 70%),
+    rgba(255, 248, 235, 0.97);
+  box-shadow:
+    0 0 0 0.6cqh rgba(200, 16, 46, 0.55),
+    0 2cqh 5cqh rgba(42, 10, 18, 0.5);
+  color: var(--brown);
+  text-align: center;
+  font-family: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  opacity: 0;
+  transform: translateY(4cqh) scale(0.94);
+  transition:
+    opacity 500ms ease,
+    transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  scrollbar-width: none;
+}
+
+.invite-layer.is-open .invite-card {
+  opacity: 1;
+  transform: none;
+}
+
+.invite-layer.is-static .invite-card {
+  transition: none;
+}
+
+.invite-card p {
+  margin: 0;
+}
+
+.invite-card__eyebrow {
+  color: var(--red);
+  font-weight: 800;
+  font-size: 2.4cqh;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.invite-card__guest {
+  margin-top: 0.6cqh !important;
+  font: 700 5.6cqh/1.15 'Dancing Script', cursive;
+  color: var(--red);
+}
+
+.invite-card__lead {
+  margin-top: 0.8cqh !important;
+  font-size: 2.3cqh;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.invite-card__couple {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 1.2cqh;
+  margin-top: 0.4cqh !important;
+  font: 700 5cqh/1.2 'Dancing Script', cursive;
+  color: #b07a1c;
+}
+
+.invite-card__heart {
+  color: var(--red);
+  font-size: 0.7em;
+}
+
+.invite-card__event {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3cqh;
+  margin-top: 1.6cqh;
+  padding-top: 1.6cqh;
+  border-top: 0.25cqh dashed rgba(232, 176, 75, 0.8);
+}
+
+.invite-card__label {
+  color: var(--red);
+  font-weight: 800;
+  font-size: 2.2cqh;
+}
+
+.invite-card__when {
+  font-weight: 800;
+  font-size: 2.8cqh;
+}
+
+.invite-card__venue {
+  font-weight: 700;
+  font-size: 2.6cqh;
+}
+
+.invite-card__address {
+  font-size: 2.2cqh;
+  opacity: 0.85;
+}
+
+.invite-card__event .invite-btn {
+  margin-top: 0.8cqh;
+}
+
+.invite-card__countdown {
+  margin-top: 1.4cqh !important;
+  color: var(--red);
+  font: 700 3.4cqh/1.2 'Dancing Script', cursive;
+}
+
+.invite-card__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.2cqh;
+  margin-top: 1.8cqh;
+}
+
+.invite-card__extra {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1cqh;
+}
+
+.invite-card__badge {
+  padding: 1.4cqh;
+  border-radius: 999px;
+  background: rgba(46, 160, 90, 0.14);
+  color: #1f7a45;
+  font-weight: 800;
+  font-size: 2.6cqh;
+}
+
+.invite-card__notice {
+  font-size: 2.3cqh;
+  font-weight: 600;
+  color: var(--red);
+}
+
+/* ---------- Nút ---------- */
+.invite-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 7.4cqh;
+  padding: 0 3.4cqh;
+  border: 0.45cqh solid var(--pink);
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--brown);
+  font: 800 2.8cqh/1 ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 100ms ease,
+    background-color 100ms ease;
+}
+
+.invite-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.invite-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.invite-btn:focus-visible {
+  outline: 0.4cqh solid var(--gold);
+  outline-offset: 0.3cqh;
+}
+
+.invite-btn--primary {
+  border-color: #a50d26;
+  background: linear-gradient(#d61f3c, var(--red));
+  color: #fff;
+  box-shadow: 0 0.8cqh 2cqh rgba(200, 16, 46, 0.35);
+  animation: invite-breath 1.8s ease-in-out infinite;
+}
+
+.invite-btn--ghost {
+  background: transparent;
+}
+
+.invite-btn--small {
+  min-height: 5.6cqh;
+  padding: 0 2.4cqh;
+  font-size: 2.2cqh;
+}
+
+.invite-btn--round {
+  width: 6.6cqh;
+  min-height: 6.6cqh;
+  padding: 0;
+  font-size: 3.6cqh;
+}
+
+@keyframes invite-breath {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+/* ---------- RSVP ---------- */
+.invite-rsvp {
+  z-index: 5;
+}
+
+.invite-rsvp__card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2cqh;
+  width: min(76cqh, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 3.4cqh 3.6cqh 3cqh;
+  border: 0.45cqh solid var(--pink);
+  border-radius: 3.4cqh;
+  background: rgba(255, 248, 235, 0.98);
+  box-shadow: 0 2cqh 5cqh rgba(42, 10, 18, 0.5);
+  color: var(--brown);
+  font-family: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  animation: dialog-pop 200ms ease-out;
+}
+
+.invite-rsvp__title {
+  margin: 0;
+  color: var(--red);
+  font: 700 5cqh/1.1 'Dancing Script', cursive;
+  text-align: center;
+}
+
+.invite-rsvp__lead {
+  margin: 0;
+  font-size: 2.4cqh;
+  font-weight: 600;
+  text-align: center;
+}
+
+.invite-rsvp__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqh;
+}
+
+.invite-rsvp__label {
+  font-size: 2.4cqh;
+  font-weight: 800;
+  text-align: left;
+}
+
+.invite-rsvp__stepper {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqh;
+}
+
+.invite-rsvp__value {
+  min-width: 3cqh;
+  font-size: 3.6cqh;
+  font-weight: 800;
+  text-align: center;
+}
+
+.invite-rsvp__wish {
+  width: 100%;
+  min-height: 12cqh;
+  padding: 1.4cqh 1.8cqh;
+  border: 0.35cqh solid var(--pink);
+  border-radius: 2cqh;
+  background: #fff;
+  color: var(--brown);
+  font: 600 max(16px, 2.5cqh) / 1.35 ui-rounded, system-ui, sans-serif; /* ≥16px: iOS không tự zoom */
+  resize: none;
+  box-sizing: border-box;
+}
+
+.invite-rsvp__wish:focus {
+  outline: none;
+  border-color: var(--pink-deep);
+}
+
+.invite-rsvp__counter {
+  margin-top: -0.6cqh;
+  font-size: 1.9cqh;
+  text-align: right;
+  opacity: 0.7;
+}
+
+.invite-rsvp__error {
+  margin: 0;
+  color: var(--red);
+  font-size: 2.3cqh;
+  font-weight: 700;
+  text-align: center;
+}
+
+.invite-rsvp__error[hidden] {
+  display: none;
+}
+
+.invite-rsvp__actions {
+  display: flex;
+  justify-content: center;
+  gap: 1.6cqh;
+  margin-top: 0.4cqh;
+}
+
+.invite-rsvp__actions .invite-btn--primary {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invite-btn--primary {
+    animation: none;
+  }
+  .invite-card {
+    transition: none;
+  }
+}

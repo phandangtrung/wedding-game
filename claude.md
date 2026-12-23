@@ -19,7 +19,7 @@
 - Tiệc: 11:00 ngày 16/05/2027 (TẠM, isTentative: true, có thể đổi – chỉ sửa wedding.json).
 - Cấu trúc: { groom: {name}, bride: {name}, isTentative, events, mascot: {name, selfPronoun} }.
 - events.nha_trai / events.nha_gai: { label, date: "YYYY-MM-DD", time: "HH:mm", venue: { name, address, mapUrl } }
- – venue hiện là placeholder (chuỗi rỗng).
+ – venue TẠM: Nhà hàng Phong Lan, Cao Lãnh, Đồng Tháp, mapUrl = link tìm kiếm Google Maps (cập nhật khi có thông tin chính thức).
 
 ## 4. Cá nhân hoá khách mời
 - URL: `?code=<INVITE_CODE>` (mã ngẫu nhiên ≥ 8 ký tự, không chứa tên).
@@ -110,6 +110,21 @@ Boot → Gate → School → Hallway → River → Ceremony → Stage
  Trung & Thuý vẫy tay; nút "Tham gia" → RSVP popup.
  Mở bằng "Xem thiệp ngay": scene đang chơi sleep() (giữ vị trí + tiến trình), Stage launch({ returnTo });
  nút "‹ Quay lại câu chuyện" (góc trái trên) → wake scene cũ, stop Stage. Đi hết truyện tới Stage thì không có nút này.
+ Đã làm (StageScene, không kế thừa StoryScene, không có ◀ ▶): stage.webp 2400×800 co cao 720 (rộng 2160), camera đứng yên giữa ảnh;
+ nhân vật đặt theo tỉ lệ khung nhìn (LAYOUT: đôi uyên ương x 0.36 trên sàn sân khấu, khách 0.17 + Mimi 0.07 dưới thảm đỏ)
+ để thiệp bên phải không che ở mọi tỉ lệ 960–1680. Mở màn: phủ tối → 7 đèn rọi (SPOTS) sáng lần lượt + chime → sáng dần,
+ couple_wave hiện ra (Back.out) + burst + sparkle, cánh hoa petal_red/petal_white rơi → thiệp (KHÔNG thoại lúc đầu;
+ Mimi chỉ thoại stage_thanks sau khi gửi xác nhận); mở từ "Xem thiệp ngay": mở màn ngắn hơn.
+ Thiệp (src/ui/InviteCard.js + invite.css, DOM, đơn vị cqh theo chiều cao canvas – #ui container-type: size):
+ "Trân trọng kính mời" + {Xung} {name} (viết hoa xưng hô cho trang trọng, chữ viết tay) + tên đôi + tiệc theo side (không có side → các tiệc khác nhau của 2 bên)
+ + giờ · thứ, ngày (+ "(dự kiến)" khi isTentative) + địa điểm + "Xem bản đồ ›" (chỉ link https) + "Còn N ngày nữa".
+ Nút: Tham gia (có lời mời, pending) | "✓ Đã xác nhận tham dự" (joined) | "Vui lòng mở bằng link mời riêng…" (không code / code sai)
+ | "Chưa tải được…" + Thử lại (guestStatus error → loadGuest lại); "Thêm vào lịch" (.ics, TZID Asia/Ho_Chi_Minh, 3 giờ);
+ "Xem lại câu chuyện" (chỉ khi đi hết truyện) → Gate.
+ RSVP: số người đi cùng − / + (0–5), lời chúc ≤300 + bộ đếm, "Để sau" / "Gửi xác nhận" → "Đang gửi…"; lỗi → thông báo + "Thử lại"
+ (giữ lời chúc); already_joined → coi như đã xác nhận; Esc / chạm nền để đóng; phím gõ trong form không đi tới game.
+ Thành công: markJoined → couple_pose + pháo hoa (burst nhiều màu) + Mimi nhảy + thoại stage_thanks.
+ Lưu ý CSS: #ui > :not(.ui-zone) bật pointer-events cho mọi lớp → lớp phủ cả màn hình phải tự tắt (vd. #ui > .invite-layer.invite-layer).
 - Toàn bộ thoại/trigger nằm trong src/data/story.json (data-driven).
 
 ## 7. Điều khiển & UI (DOM overlay)
@@ -260,7 +275,7 @@ Scale theo chiều cao mục tiêu trong world (nhân vật ~220px), không ph�
  Đã làm: fetchGuest(code) / submitRsvp({code, guests, wish}); timeout 10s, GET tự thử lại 1 lần khi lỗi mạng (POST không);
  lỗi → ApiError { code, message (tiếng Việt), retryable }; dữ liệu trả về được chuẩn hoá lại (không tin server).
  Apps Script không đặt được HTTP status → lỗi nằm trong JSON { ok: false, status, error } (404 not_found, 409 already_joined, 400, 503 busy).
- Thiếu VITE_API_URL + MODE debug → mã giả DEMO1234 (chị Lan, nhà gái) / DEMO5678 (anh Minh, nhà trai) / JOINED01 (đã joined).
+ Thiếu VITE_API_URL hoặc có ?mock=1 + MODE debug → mã giả DEMO1234 (chị Lan, nhà gái) / DEMO5678 (anh Minh, nhà trai) / JOINED01 (đã joined).
  state.js: loadGuest() (BootScene chờ cùng font, tối đa 6s) → state.guestStatus none | ok | invalid | error; hasInvite(), markJoined().
  Boot tải lại ảnh nhân vật đúng giới tính sau khi biết khách (preload chạy trước, mặc định nam).
  Code.gs: lời chúc bắt đầu = + - @ được thêm ' (chặn công thức); tiện ích chạy tay setupSheet(), fillMissingCodes() (mã 10 ký tự).
@@ -300,5 +315,5 @@ Scale theo chiều cao mục tiêu trong world (nhân vật ~220px), không ph�
     once / options trong story.json, ripple / burst / softGlow, âm splash;
     nút "Chèo" ở River, nhẫn bay lên giữa màn hình, tiếng chèo rẽ nước, nhạc nền riêng từng scene (crossfade)
 - [x] Step 6 – Apps Script + api.js (Code.gs + README deploy, api.js timeout/thử lại/lỗi thân thiện, mã giả khi debug, Boot tải khách trước Gate)
-- [ ] Step 7 – StageScene + RSVP
+- [x] Step 7 – StageScene + RSVP (mở màn đèn rọi, thiệp DOM theo side + đếm ngược + bản đồ + .ics, popup RSVP, ăn mừng, xoá watermark stage.webp)
 - [ ] Step 8 – Hiệu ứng, nhạc, tối ưu mobile, OG meta, deploy (nhớ MODE = 'release')

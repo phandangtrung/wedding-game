@@ -1,6 +1,6 @@
 // Gọi Apps Script Web App (VITE_API_URL). Lỗi được đổi thành ApiError có câu thông báo thân thiện (tiếng Việt) để UI hiển thị.
 // POST gửi text/plain (không phải application/json) để trình duyệt không gửi preflight CORS – Apps Script không trả lời OPTIONS.
-// Thiếu VITE_API_URL + mode debug → dùng dữ liệu giả (code DEMO1234 / DEMO5678 / JOINED01) để thử giao diện không cần backend.
+// Thiếu VITE_API_URL (hoặc ?mock=1) + mode debug → dùng dữ liệu giả (code DEMO1234 / DEMO5678 / JOINED01) để thử giao diện không cần backend.
 import { IS_DEBUG } from './game/config.js';
 
 const API_URL = (import.meta.env.VITE_API_URL ?? '').trim();
@@ -75,7 +75,8 @@ const MOCK_GUESTS = {
   DEMO5678: { name: 'Minh', gender: 'male', honorific: 'anh', side: 'nha_trai', status: 'pending' },
   JOINED01: { name: 'Hùng', gender: 'male', honorific: 'chú', side: 'nha_trai', status: 'joined' },
 };
-const useMock = () => !API_URL && IS_DEBUG;
+// Debug: thêm ?mock=1 để dùng mã giả cả khi đã có VITE_API_URL (thử giao diện không ghi vào Sheet thật)
+const useMock = () => IS_DEBUG && (!API_URL || new URLSearchParams(window.location.search).get('mock') === '1');
 const mockDelay = () => new Promise((r) => setTimeout(r, 400));
 
 // ---------- API ----------

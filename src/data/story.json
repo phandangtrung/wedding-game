@@ -131,6 +131,10 @@
     }
   },
   "dialogs": {
+    "stage_thanks": [
+      { "speaker": "mimi", "emotion": "jump", "text": "Yay! Cảm ơn {xung} nhiều lắm!" },
+      { "speaker": "mimi", "emotion": "happy", "text": "Hẹn gặp {xung} ở tiệc cưới nha!" }
+    ],
     "gate_intro": [
       { "speaker": "mimi", "emotion": "wave", "text": "Xin chào {xung} {name}! Em là Mimi, mèo cưng của anh {groom} và chị {bride} nè!" },
       { "speaker": "mimi", "emotion": "happy", "text": "Hôm nay em sẽ dẫn {xung} đi qua hành trình 10 năm của hai người, trước ngày chung đôi." },

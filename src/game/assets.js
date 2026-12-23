@@ -44,7 +44,7 @@ const SCENE_ASSETS = {
     ...layers('ceremony'), ...actors(), 'groom_idle', 'bride_idle', ...BOW_FRAMES, 'tray_closed', ...TRAYS,
     'lantern', 'song_hy', 'petal_red', 'petal_white',
   ],
-  Stage: () => ['stage', 'couple_wave', 'couple_pose', 'groom_wave', 'bride_wave'],
+  Stage: () => ['stage', 'couple_wave', 'couple_pose', ...guest('idle'), ...MIMI, 'petal_red', 'petal_white'],
 };
 
 const missing = new Set(); // không tải lại file đã lỗi

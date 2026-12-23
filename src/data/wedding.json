@@ -1,20 +1,35 @@
 {
-  "groom": { "name": "Đăng Trung" },
-  "bride": { "name": "Thanh Thuý" },
+  "groom": {
+    "name": "Đăng Trung"
+  },
+  "bride": {
+    "name": "Thanh Thuý"
+  },
   "isTentative": true,
   "events": {
     "nha_trai": {
       "label": "Nhà trai",
       "date": "2027-05-16",
       "time": "11:00",
-      "venue": { "name": "", "address": "", "mapUrl": "" }
+      "venue": {
+        "name": "Nhà hàng Phong Lan",
+        "address": "Cao Lãnh, Đồng Tháp",
+        "mapUrl": "https://www.google.com/maps/search/?api=1&query=Nh%C3%A0+h%C3%A0ng+Phong+Lan+Cao+L%C3%A3nh+%C4%90%E1%BB%93ng+Th%C3%A1p"
+      }
     },
     "nha_gai": {
       "label": "Nhà gái",
       "date": "2027-05-16",
       "time": "11:00",
-      "venue": { "name": "", "address": "", "mapUrl": "" }
+      "venue": {
+        "name": "Nhà hàng Phong Lan",
+        "address": "Cao Lãnh, Đồng Tháp",
+        "mapUrl": "https://www.google.com/maps/search/?api=1&query=Nh%C3%A0+h%C3%A0ng+Phong+Lan+Cao+L%C3%A3nh+%C4%90%E1%BB%93ng+Th%C3%A1p"
+      }
     }
   },
-  "mascot": { "name": "Mimi", "selfPronoun": "em" }
+  "mascot": {
+    "name": "Mimi",
+    "selfPronoun": "em"
+  }
 }

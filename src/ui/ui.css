@@ -52,6 +52,7 @@ body {
   z-index: 10;
   pointer-events: none;
   overflow: hidden;
+  container-type: size; /* thiệp mời dùng đơn vị cqh (theo chiều cao canvas) – src/ui/invite.css */
 }
 
 #ui > :not(.ui-zone),
