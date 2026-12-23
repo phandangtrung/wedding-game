@@ -17,7 +17,8 @@
 ## 3. Thông tin cưới (src/data/wedding.json)
 - Chú rể: Đăng Trung. Cô dâu: Thanh Thuý.
 - Tiệc: 11:00 ngày 16/05/2027 (TẠM, isTentative: true, có thể đổi – chỉ sửa wedding.json).
-- Cấu trúc: { groom: {name}, bride: {name}, isTentative, events, mascot: {name, selfPronoun} }.
+- Cấu trúc: { groom: {name, shortName}, bride: {name, shortName}, isTentative, events, mascot: {name, selfPronoun} }.
+ shortName (Trung / Thuý) = tên gọi ngắn Mimi dùng trong thoại; thiệp, lịch… vẫn dùng name đầy đủ.
 - events.nha_trai / events.nha_gai: { label, date: "YYYY-MM-DD", time: "HH:mm", venue: { name, address, mapUrl } }
  – venue TẠM: Nhà hàng Phong Lan, Cao Lãnh, Đồng Tháp, mapUrl = link tìm kiếm Google Maps (cập nhật khi có thông tin chính thức).
 
@@ -30,11 +31,17 @@
  - status (pending/joined).
 - Không có code/code sai: vẫn chơi được, xưng anh/chị theo gender (mặc định male → anh), ẩn nút Tham gia,
  hiện "Vui lòng mở bằng link mời riêng".
-- Template thoại: {name}, {xung}, {Xung}, {groom}, {bride} (src/game/template.js, getGuest() trong state.js;
+- Template thoại: {name}, {xung}, {Xung}, {groom}, {bride} (tên đầy đủ), {groomShort}, {brideShort} (tên ngắn, thiếu → chữ cuối của name)
+ (src/game/template.js, getGuest() trong state.js;
  {name} rỗng thì tự gọn dấu cách). Thử (chỉ MODE debug): ?name=Lan&honorific=chị&gender=female.
 
 ## 5. Nhân vật
 - Mimi: mèo trắng mũm mĩm, KHÔNG phụ kiện, LUÔN xưng "em", gọi khách bằng {xung} (anh/chị/cô/chú, không dùng "bạn").
+ Thoại Mimi: nhắc cô dâu chú rể bằng tên ngắn "anh {groomShort}", "chị {brideShort}"; giọng vui, chêm từ trending nhẹ nhàng
+ theo trend TikTok 2026 khớp cảnh (vd. khê, nhiệm vụ hệ thống, peak, ủ tê,
+ dự án ma, cổ điển tôn trọng, Hey Siri tua về…), câu NGẮN, nói tự nhiên như đời thường, KHÔNG sến;
+ không nhắc chuyện ăn uống/tiết kiệm kiểu dễ bị hiểu là nhắc khéo (vd. "uống vừa thôi"); lịch sự, không cợt nhả (khách có cả cô/chú),
+ KHÔNG khoe khoang về cô dâu chú rể (tránh "đỉnh chóp", "visual"…); hài kiểu tự trào/dễ thương (vd. lương trả bằng pate, run muốn rớt nhẫn).
  Emotions: happy, jump, surprised, cry, wave (+ walk nếu có, avatar cho dialog).
 - Khách: nam/nữ trung tính; idle + walk 4 frame + ngồi trong thuyền.
 - Trung (vest đen, nơ đỏ) & Thuý (váy cưới trắng, voan, hoa hồng đỏ): idle, wave, big_smile; đôi: couple_wave, couple_pose.

@@ -132,67 +132,67 @@
   },
   "dialogs": {
     "stage_thanks": [
-      { "speaker": "mimi", "emotion": "jump", "text": "Yay! Cảm ơn {xung} nhiều lắm!" },
-      { "speaker": "mimi", "emotion": "happy", "text": "Hẹn gặp {xung} ở tiệc cưới nha!" }
+      { "speaker": "mimi", "emotion": "jump", "text": "Yay! Em nhận được rồi, cảm ơn {xung} nhiều nha!" },
+      { "speaker": "mimi", "emotion": "happy", "text": "Hẹn gặp {xung} ở tiệc cưới! Nhớ mang theo bụng đói nha!" }
     ],
     "gate_intro": [
-      { "speaker": "mimi", "emotion": "wave", "text": "Xin chào {xung} {name}! Em là Mimi, mèo cưng của anh {groom} và chị {bride} nè!" },
-      { "speaker": "mimi", "emotion": "happy", "text": "Hôm nay em sẽ dẫn {xung} đi qua hành trình 10 năm của hai người, trước ngày chung đôi." },
+      { "speaker": "mimi", "emotion": "wave", "text": "Xin chào {xung} {name}! Em là Mimi, mèo nhà anh {groomShort} chị {brideShort} nè!" },
+      { "speaker": "mimi", "emotion": "happy", "text": "Hôm nay em dẫn {xung} đi xem 10 năm của hai người nha!" },
       { "speaker": "mimi", "emotion": "jump", "text": "Giữ nút ▶ để đi tới, ◀ để lùi lại. Gặp gì hay ho thì nút bên phải sẽ hiện ra cho {xung} bấm nha!" },
-      { "speaker": "mimi", "emotion": "happy", "text": "Giờ mình cùng đi qua cổng hoa kia nhé. Đi thôi {xung} ơi!" }
+      { "speaker": "mimi", "emotion": "happy", "text": "Qua cổng hoa thôi! Hey Siri, tua về 2017!" }
     ],
     "school_mimi": [
-      { "speaker": "mimi", "emotion": "happy", "text": "Đây là sân trường cấp 3 của anh {groom} và chị {bride} đó {xung}!" },
-      { "speaker": "mimi", "emotion": "surprised", "text": "Năm 2017, dưới những tán phượng đỏ này, câu chuyện của hai người bắt đầu." },
-      { "speaker": "mimi", "emotion": "jump", "text": "{Xung} lại xem khung ảnh trên bảng đen kia đi, có bí mật đó nha!" }
+      { "speaker": "mimi", "emotion": "happy", "text": "Sân trường cấp 3 của anh {groomShort} chị {brideShort} đó {xung}!" },
+      { "speaker": "mimi", "emotion": "surprised", "text": "Năm 2017, dưới gốc phượng này, mọi chuyện bắt đầu…" },
+      { "speaker": "mimi", "emotion": "jump", "text": "{Xung} xem ảnh trên bảng kia đi, hàng hiếm đó!" }
     ],
     "school_after_photo": [
-      { "speaker": "mimi", "emotion": "happy", "text": "Hồi đó hai người còn là cô cậu học trò thôi nè." },
-      { "speaker": "mimi", "emotion": "wave", "text": "Mình vào hành lang thôi {xung}, câu chuyện còn dài lắm!" }
+      { "speaker": "mimi", "emotion": "happy", "text": "Đừng bao giờ khinh thường một bông hoa chưa nở nha {xung}!" },
+      { "speaker": "mimi", "emotion": "wave", "text": "Vào hành lang thôi {xung}, còn nhiều cái hay lắm!" }
     ],
     "hallway_mimi": [
-      { "speaker": "mimi", "emotion": "wave", "text": "Đây là hành lang thời gian của anh {groom} và chị {bride} đó {xung}!" },
-      { "speaker": "mimi", "emotion": "happy", "text": "Trên tường có 4 bức tranh kể lại những ngày hai người bên nhau. {Xung} ghé xem nha!" },
-      { "speaker": "mimi", "emotion": "jump", "text": "Cuối hành lang là cánh cổng thời gian, qua đó là tới chương tiếp theo!" }
+      { "speaker": "mimi", "emotion": "wave", "text": "Đây là hành lang thời gian đó {xung}!" },
+      { "speaker": "mimi", "emotion": "happy", "text": "4 bức tranh trên tường là 4 kỷ niệm, {xung} ghé xem nha!" },
+      { "speaker": "mimi", "emotion": "jump", "text": "Cuối hành lang có cánh cổng, qua đó là sang chương mới!" }
     ],
     "hallway_gate_locked": [
-      { "speaker": "mimi", "emotion": "surprised", "text": "Ơ, cổng bị khoá mất rồi {xung} ơi!" },
-      { "speaker": "mimi", "emotion": "happy", "text": "Ủa, chậu hoa ngay trước cổng có gì lấp lánh kìa. Chắc chìa khoá giấu trong đó!" }
+      { "speaker": "mimi", "emotion": "surprised", "text": "Ơ khê rồi, cổng khoá mất tiêu {xung} ơi!" },
+      { "speaker": "mimi", "emotion": "happy", "text": "Nhiệm vụ hệ thống: tìm chìa khoá! Chậu hoa kia lấp lánh đáng ngờ lắm…" }
     ],
     "hallway_hint_back": [
-      { "speaker": "mimi", "emotion": "jump", "text": "Lùi lại chút nữa nè {xung}! Chìa khoá ở trong chậu hoa đó." }
+      { "speaker": "mimi", "emotion": "jump", "text": "Lùi lại chút nữa nè {xung}! Chậu hoa đó, chậu hoa đó!" }
     ],
     "hallway_got_key": [
-      { "speaker": "mimi", "emotion": "jump", "text": "Tìm thấy chìa khoá rồi! Mình quay lại mở cổng thôi {xung}!" }
+      { "speaker": "mimi", "emotion": "jump", "text": "Nhiệm vụ hoàn thành! Quay lại mở cổng thôi {xung}!" }
     ],
     "river_intro": [
-      { "speaker": "mimi", "emotion": "wave", "text": "Mình lên thuyền đi dọc sông Nho Quế nha {xung}!" },
-      { "speaker": "mimi", "emotion": "happy", "text": "{Xung} giữ nút \"Chèo\" để chèo thuyền nhé. Hoàng hôn ở đây đẹp lắm luôn!" }
+      { "speaker": "mimi", "emotion": "wave", "text": "Lên thuyền dạo sông Nho Quế nha {xung}! Cảnh ở đây peak lắm luôn!" },
+      { "speaker": "mimi", "emotion": "happy", "text": "{Xung} giữ nút \"Chèo\" để chèo nha. Mèo sợ nước nên em xin phép ngồi im!" }
     ],
     "river_ring": [
-      { "speaker": "mimi", "emotion": "surprised", "text": "Ơ kìa {xung}, có gì lấp lánh dưới nước kìa!" }
+      { "speaker": "mimi", "emotion": "surprised", "text": "Ơ kìa {xung}, dưới nước có gì lấp lánh kìa!" }
     ],
     "river_after": [
-      { "speaker": "mimi", "emotion": "cry", "text": "Hu hu… cảm động quá đi mất!" },
-      { "speaker": "mimi", "emotion": "cry", "text": "Chính ở dòng sông này, anh {groom} đã cầu hôn chị {bride} đó {xung}." },
-      { "speaker": "mimi", "emotion": "happy", "text": "Mình lên bờ đi tới lễ cưới thôi!" }
+      { "speaker": "mimi", "emotion": "cry", "text": "Hu hu… em tưởng mình ủ tê rồi, ai dè vẫn khóc!" },
+      { "speaker": "mimi", "emotion": "cry", "text": "Chính ở đây anh {groomShort} cầu hôn chị {brideShort} đó. Tưởng dự án ma, ai ngờ làm thật!" },
+      { "speaker": "mimi", "emotion": "happy", "text": "Thôi lên bờ, đi đám cưới nào {xung}!" }
     ],
     "ceremony_mimi": [
-      { "speaker": "mimi", "emotion": "jump", "text": "Tới lễ cưới rồi nè {xung}! Anh {groom} và chị {bride} đứng ở giữa gian kia kìa!" },
-      { "speaker": "mimi", "emotion": "happy", "text": "Em mở 4 mâm quả cho {xung} xem nha! Lại gần mâm nào em kể về mâm đó." },
-      { "speaker": "mimi", "emotion": "wave", "text": "Xem xong thì đi tiếp sang bên phải để vào tiệc cưới nhé!" }
+      { "speaker": "mimi", "emotion": "jump", "text": "Tới lễ cưới rồi! Cảnh này em manifest cả năm trời đó!" },
+      { "speaker": "mimi", "emotion": "happy", "text": "Em mở 4 mâm quả cho {xung} xem nha! Lại gần mâm nào em kể mâm đó." },
+      { "speaker": "mimi", "emotion": "wave", "text": "Xem xong qua bên phải vào tiệc nha, đồ ăn đang chờ đó!" }
     ],
     "tray_trau_cau": [
-      { "speaker": "mimi", "emotion": "happy", "text": "Trầu cau – tình nghĩa vợ chồng gắn bó!" }
+      { "speaker": "mimi", "emotion": "happy", "text": "Trầu cau – mở đầu chuyện trăm năm. Cổ điển, tôn trọng!" }
     ],
     "tray_banh_phu_the": [
-      { "speaker": "mimi", "emotion": "happy", "text": "Bánh phu thê – chúc anh chị keo sơn bên nhau!" }
+      { "speaker": "mimi", "emotion": "happy", "text": "Bánh phu thê – dính nhau như sam, gỡ không ra!" }
     ],
     "tray_tra_mut": [
-      { "speaker": "mimi", "emotion": "jump", "text": "Trà mứt – ngọt như tình yêu anh chị đó!" }
+      { "speaker": "mimi", "emotion": "jump", "text": "Trà mứt – ngọt vừa đủ, không lo tiểu đường!" }
     ],
     "tray_ruou": [
-      { "speaker": "mimi", "emotion": "wave", "text": "Rượu – để hai họ nâng ly chúc mừng!" }
+      { "speaker": "mimi", "emotion": "wave", "text": "Rượu – hai họ nâng ly, từ nay là người một nhà!" }
     ]
   }
 }

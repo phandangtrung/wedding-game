@@ -1,9 +1,11 @@
 {
   "groom": {
-    "name": "Đăng Trung"
+    "name": "Đăng Trung",
+    "shortName": "Trung"
   },
   "bride": {
-    "name": "Thanh Thuý"
+    "name": "Thanh Thuý",
+    "shortName": "Thuý"
   },
   "isTentative": true,
   "events": {
