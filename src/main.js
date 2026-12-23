@@ -15,6 +15,28 @@ import { initAudio } from './ui/audio.js';
 import { initDebugMenu } from './ui/debugMenu.js';
 import './ui/ui.css';
 
+// Màn dọc: #app bị xoay 90° bằng CSS (src/ui/orientation.js) → getBoundingClientRect trả kích thước đã xoay (đảo rộng/cao).
+// Đo khung chứa theo layout (clientWidth/clientHeight) – không đổi gì khi màn ngang bình thường.
+Phaser.Scale.ScaleManager.prototype.getParentBounds = function getParentBounds() {
+  if (!this.parent) return false;
+  const width = this.parent.clientWidth;
+  const height = this.parent.clientHeight;
+  if (this.parentSize.width === width && this.parentSize.height === height) return false;
+  this.parentSize.setSize(width, height);
+  return true;
+};
+// Căn giữa canvas: Phaser cũng đo canvas bằng getBoundingClientRect → dùng kích thước hiển thị (CSS px, không bị xoay).
+Phaser.Scale.ScaleManager.prototype.updateCenter = function updateCenter() {
+  if (this.autoCenter === Phaser.Scale.Center.NO_CENTER) return;
+  const { width, height } = this.displaySize;
+  let offsetX = Math.floor((this.parentSize.width - width) / 2);
+  let offsetY = Math.floor((this.parentSize.height - height) / 2);
+  if (this.autoCenter === Phaser.Scale.Center.CENTER_HORIZONTALLY) offsetY = 0;
+  else if (this.autoCenter === Phaser.Scale.Center.CENTER_VERTICALLY) offsetX = 0;
+  this.canvas.style.marginLeft = `${offsetX}px`;
+  this.canvas.style.marginTop = `${offsetY}px`;
+};
+
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',

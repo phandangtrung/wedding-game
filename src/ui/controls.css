@@ -212,8 +212,7 @@
   .ctl--interact.is-visible,
   .ctl--row.is-down .ctl__oar,
   .dialog-backdrop,
-  .dialog-card,
-  .rotate__icon {
+  .dialog-card {
     animation: none;
   }
 }

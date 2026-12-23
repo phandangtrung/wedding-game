@@ -10,6 +10,11 @@
   --pink: #f4b8c5;
   --pink-deep: #e98fa6;
   --brown: #7a4a32;
+  /* Vùng an toàn (tai thỏ, thanh home) theo hướng KHUNG GAME – đổi lại khi khung bị xoay (bên dưới) */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
 }
 
 * {
@@ -38,6 +43,30 @@ body {
   inset: 0;
   height: 100vh;
   height: 100dvh;
+}
+
+/* Điện thoại đang dọc: không nhắc xoay máy mà xoay cả khung game 90° (cùng chiều kim đồng hồ) → khách cầm ngang
+   điện thoại là xem đúng, kể cả khi khoá xoay màn hình. Giữ đồng bộ với ROTATED_QUERY trong src/ui/orientation.js. */
+@media (orientation: portrait) and (pointer: coarse) {
+  #app {
+    inset: auto;
+    top: 0;
+    left: 100%;
+    width: 100vh;
+    width: 100dvh;
+    height: 100vw;
+    height: 100dvw;
+    transform-origin: 0 0;
+    transform: rotate(90deg);
+  }
+
+  /* Mép trái khung = mép trên màn hình thật, mép dưới khung = mép trái thật, mép phải khung = mép dưới thật… */
+  :root {
+    --safe-top: env(safe-area-inset-right, 0px);
+    --safe-right: env(safe-area-inset-bottom, 0px);
+    --safe-bottom: env(safe-area-inset-left, 0px);
+    --safe-left: env(safe-area-inset-top, 0px);
+  }
 }
 
 /* Hình nền phủ kín cả màn hình; safe-area chỉ áp dụng cho nút */
@@ -69,25 +98,25 @@ body {
 }
 
 .ui-zone--bottom-left {
-  left: calc(24px + env(safe-area-inset-left, 0px));
-  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  left: calc(24px + var(--safe-left));
+  bottom: calc(24px + var(--safe-bottom));
 }
 
 .ui-zone--bottom-right {
-  right: calc(24px + env(safe-area-inset-right, 0px));
-  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  right: calc(24px + var(--safe-right));
+  bottom: calc(24px + var(--safe-bottom));
 }
 
 .ui-zone--top-right {
   z-index: 7; /* trên màn tải (6): vẫn bật/tắt nhạc được */
-  top: calc(16px + env(safe-area-inset-top, 0px));
-  right: calc(24px + env(safe-area-inset-right, 0px));
+  top: calc(16px + var(--safe-top));
+  right: calc(24px + var(--safe-right));
   gap: 8px;
 }
 
 .ui-zone--top-left {
-  top: calc(16px + env(safe-area-inset-top, 0px));
-  left: calc(24px + env(safe-area-inset-left, 0px));
+  top: calc(16px + var(--safe-top));
+  left: calc(24px + var(--safe-left));
 }
 
 /* Đang thoại / xem ảnh: ẩn nút đi + nút tương tác (nút Xem thiệp, nhạc vẫn dùng được) */
@@ -110,44 +139,4 @@ body {
 /* Scene đang ngủ (đang xem thiệp): giấu thoại/ảnh dở dang, quay lại thì hiện tiếp */
 #ui.is-suspended .story-layer {
   display: none;
-}
-/* Màn nhắc xoay ngang */
-#rotate {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 32px;
-  padding: env(safe-area-inset-top, 0px) 24px env(safe-area-inset-bottom, 0px);
-  background: var(--night);
-  color: var(--white);
-  font-size: 18px;
-  text-align: center;
-}
-
-#rotate[hidden] {
-  display: none;
-}
-
-.rotate__icon {
-  font-size: 72px;
-  line-height: 1;
-  animation: rotate-phone 2s ease-in-out infinite;
-}
-
-@keyframes rotate-phone {
-  0%,
-  20% {
-    transform: rotate(0deg);
-  }
-  60%,
-  80% {
-    transform: rotate(-90deg);
-  }
-  100% {
-    transform: rotate(0deg);
-  }
 }

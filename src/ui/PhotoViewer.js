@@ -8,11 +8,12 @@ const OPEN_GUARD_MS = 250;
 
 /** Transform đưa khung ảnh (đã căn giữa) về đúng hình chữ nhật `from` (px trong #ui). */
 function transformFrom(card, from) {
-  const rect = card.getBoundingClientRect();
-  const root = card.offsetParent.getBoundingClientRect();
-  const scale = Math.min(from.width / rect.width, from.height / rect.height);
-  const dx = from.x + from.width / 2 - (rect.left - root.left + rect.width / 2);
-  const dy = from.y + from.height / 2 - (rect.top - root.top + rect.height / 2);
+  // Theo layout (offset*), không theo getBoundingClientRect – màn dọc thì cả khung game bị xoay 90° (orientation.js)
+  const width = card.offsetWidth;
+  const height = card.offsetHeight;
+  const scale = Math.min(from.width / width, from.height / height);
+  const dx = from.x + from.width / 2 - (card.offsetLeft + width / 2);
+  const dy = from.y + from.height / 2 - (card.offsetTop + height / 2);
   return `translate(${dx}px, ${dy}px) scale(${scale})`;
 }
 
@@ -34,7 +35,7 @@ export function showPhoto({ src, caption, from, aspect = 1 }) {
     frame.className = 'photo-viewer__frame';
     const ratio = Math.min(2, Math.max(0.4, aspect || 1));
     frame.style.setProperty('--ratio', String(ratio));
-    if (ratio < 0.95) frame.style.setProperty('--max-h', '64vh');
+    if (ratio < 0.95) frame.style.setProperty('--max-h', '64cqh');
     const img = document.createElement('img');
     img.className = 'photo-viewer__img';
     img.alt = caption ?? '';

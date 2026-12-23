@@ -17,13 +17,14 @@ export function initOverlay(game) {
   }
 
   const sync = () => {
-    const canvas = game.canvas.getBoundingClientRect();
-    const app = document.getElementById('app').getBoundingClientRect();
+    // Theo layout (offset*), không theo getBoundingClientRect: màn dọc thì #app bị xoay 90° bằng CSS (orientation.js).
+    // #game phủ kín #app nên toạ độ canvas trong #game = toạ độ trong #app.
+    const canvas = game.canvas;
     Object.assign(root().style, {
-      left: `${canvas.left - app.left}px`,
-      top: `${canvas.top - app.top}px`,
-      width: `${canvas.width}px`,
-      height: `${canvas.height}px`,
+      left: `${canvas.offsetLeft}px`,
+      top: `${canvas.offsetTop}px`,
+      width: `${canvas.offsetWidth}px`,
+      height: `${canvas.offsetHeight}px`,
     });
   };
 

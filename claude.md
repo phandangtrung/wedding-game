@@ -5,8 +5,11 @@
 - Web game mobile-first, 2.5D side-scrolling, cốt truyện tuyến tính, style chibi cartoon dễ thương.
 - Orientation: LANDSCAPE, chiều cao cố định 720; chiều rộng co giãn 960–1680 theo tỉ lệ màn hình
  (mốc bố cục 1280 = 16:9, src/game/responsive.js), Phaser.Scale.FIT, autoCenter CENTER_BOTH.
- Màn dọc → overlay "Vui lòng xoay ngang điện thoại" (+ "Nếu không xoay được, hãy tắt khoá xoay màn hình"), pause game.
- Thử screen.orientation.lock('landscape') sau chạm đầu tiên, bọc try/catch (iOS không hỗ trợ).
+ Màn dọc (điện thoại, pointer: coarse) → KHÔNG nhắc xoay máy: cả #app được xoay 90° bằng CSS (ui.css + src/ui/orientation.js)
+ để game hiện luôn ở chế độ ngang, khách tự cầm ngang (kể cả khi khoá xoay). Vì vậy mọi phép đo kích thước phải theo LAYOUT
+ (clientWidth, offsetLeft/Width…), KHÔNG dùng getBoundingClientRect (bị xoay theo): main.js vá Phaser ScaleManager
+ getParentBounds + updateCenter, overlay.js / PhotoViewer dùng offset*; đơn vị CSS dùng cqh/cqw thay vh/vw;
+ vùng an toàn dùng --safe-top/right/bottom/left (đổi theo hướng xoay). Vẫn thử screen.orientation.lock('landscape') (try/catch).
 - Thời lượng chơi mục tiêu: ~3 phút. Có nút "Bỏ qua → Xem thiệp".
 
 ## 2. Stack
@@ -312,7 +315,7 @@ Scale theo chiều cao mục tiêu trong world (nhân vật ~220px), không ph�
 /src/game/scenes (BootScene, GateScene, SchoolScene, HallwayScene, RiverScene, CeremonyScene, StageScene)
 /src/game/fx (motion.js, particles.js, transitions.js)
 /src/game/entities (Actor, Player, Mimi), /src/game/assets.js, /src/game/triggers.js, /src/game/config.js, /src/game/responsive.js
-/src/ui (overlay, controls, confirmDialog, audio, orientation, DialogBox, PhotoViewer, RSVPPopup)
+/src/ui (overlay, controls, confirmDialog, audio, orientation (xoay khung khi dọc), DialogBox, PhotoViewer, RSVPPopup)
 /src/data (wedding.json, story.json)
 /src/state.js, /src/api.js
 /apps-script/Code.gs

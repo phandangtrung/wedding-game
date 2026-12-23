@@ -12,7 +12,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding: 12cqh calc(4cqh + env(safe-area-inset-right, 0px)) 6cqh calc(4cqh + env(safe-area-inset-left, 0px));
+  padding: 12cqh calc(4cqh + var(--safe-right)) 6cqh calc(4cqh + var(--safe-left));
 }
 
 .invite-card__nowrap {
