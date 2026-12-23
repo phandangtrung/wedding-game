@@ -253,8 +253,18 @@ Scale theo chiều cao mục tiêu trong world (nhân vật ~220px), không ph�
  - LockService chống ghi trùng; status đã joined → trả already_joined.
  - Ghi status, guests, wish, joinedAt.
  - MailApp gửi ADMIN_EMAIL lấy từ PropertiesService (không hardcode), nội dung plain text.
-- Sheet `guests` cột: code, name, gender, honorific, side, status, guests, wish, joinedAt.
+- Sheet `guests` cột (tìm theo TÊN tiêu đề, không theo vị trí; được thêm cột riêng): code, name, nickname, gender, honorific, side, status, guests, wish, joinedAt, inviteUrl.
+ nickname = tên gọi ngắn → API trả name = nickname || name (họ tên đầy đủ chỉ dùng trong mail). inviteUrl = SITE_URL + /?code=, fillMissingCodes() điền,
+ refreshInviteUrls() viết lại khi đổi SITE_URL; setupSheet() thêm cột thiếu vào cuối (chạy lại an toàn). Script properties: ADMIN_EMAIL, SITE_URL, SHEET_ID (tuỳ chọn).
 - Frontend api.js: import.meta.env.VITE_API_URL, timeout, thông báo lỗi thân thiện + thử lại.
+ Đã làm: fetchGuest(code) / submitRsvp({code, guests, wish}); timeout 10s, GET tự thử lại 1 lần khi lỗi mạng (POST không);
+ lỗi → ApiError { code, message (tiếng Việt), retryable }; dữ liệu trả về được chuẩn hoá lại (không tin server).
+ Apps Script không đặt được HTTP status → lỗi nằm trong JSON { ok: false, status, error } (404 not_found, 409 already_joined, 400, 503 busy).
+ Thiếu VITE_API_URL + MODE debug → mã giả DEMO1234 (chị Lan, nhà gái) / DEMO5678 (anh Minh, nhà trai) / JOINED01 (đã joined).
+ state.js: loadGuest() (BootScene chờ cùng font, tối đa 6s) → state.guestStatus none | ok | invalid | error; hasInvite(), markJoined().
+ Boot tải lại ảnh nhân vật đúng giới tính sau khi biết khách (preload chạy trước, mặc định nam).
+ Code.gs: lời chúc bắt đầu = + - @ được thêm ' (chặn công thức); tiện ích chạy tay setupSheet(), fillMissingCodes() (mã 10 ký tự).
+ Hướng dẫn tạo Sheet + deploy: apps-script/README.md.
 
 ## 11. Security rules
 - Render dữ liệu khách bằng textContent, KHÔNG innerHTML.
@@ -289,6 +299,6 @@ Scale theo chiều cao mục tiêu trong world (nhân vật ~220px), không ph�
 - [x] Step 5 – RiverScene (chèo thuyền, nhẫn, StoryCard cầu hôn, ảnh dọc) + CeremonyScene (4 mâm quả, đèn lồng, cô dâu chú rể);
     once / options trong story.json, ripple / burst / softGlow, âm splash;
     nút "Chèo" ở River, nhẫn bay lên giữa màn hình, tiếng chèo rẽ nước, nhạc nền riêng từng scene (crossfade)
-- [ ] Step 6 – Apps Script + api.js
+- [x] Step 6 – Apps Script + api.js (Code.gs + README deploy, api.js timeout/thử lại/lỗi thân thiện, mã giả khi debug, Boot tải khách trước Gate)
 - [ ] Step 7 – StageScene + RSVP
 - [ ] Step 8 – Hiệu ứng, nhạc, tối ưu mobile, OG meta, deploy (nhớ MODE = 'release')
