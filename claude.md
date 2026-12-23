@@ -10,6 +10,12 @@
  (clientWidth, offsetLeft/Width…), KHÔNG dùng getBoundingClientRect (bị xoay theo): main.js vá Phaser ScaleManager
  getParentBounds + updateCenter, overlay.js / PhotoViewer dùng offset*; đơn vị CSS dùng cqh/cqw thay vh/vw;
  vùng an toàn dùng --safe-top/right/bottom/left (đổi theo hướng xoay). Vẫn thử screen.orientation.lock('landscape') (try/catch).
+- Mở trong app (Messenger/Facebook/Zalo/Instagram – nhận qua user agent, src/ui/inAppBrowser.js + inapp.css): Android tự chuyển sang
+ Chrome bằng intent:// (1 lần mỗi phiên, không có Chrome → browser_fallback_url ở lại); iPhone KHÔNG ép được (Meta chặn
+ x-safari-https) → banner "Mở bằng trình duyệt để xem trọn vẹn nhé!" + hướng dẫn ⋯ → Mở trong Safari, nút thử Safari, "Sao chép link",
+ "Xem luôn ở đây" (game vẫn chơi được trong webview). Banner gắn vào body (không xoay cùng khung game). Thử (debug): ?iab=ios | ?iab=android.
+- Ảnh xem trước khi gửi link: og:* trong index.html (og.jpg 1200×630, VITE_SITE_URL). Messenger/Zalo lưu cache preview –
+ đổi ảnh thì làm mới bằng Facebook Sharing Debugger. Preview giống nhau cho mọi khách (trang tĩnh, không cá nhân hoá được).
 - Thời lượng chơi mục tiêu: ~3 phút. Có nút "Bỏ qua → Xem thiệp".
 
 ## 2. Stack

@@ -1,0 +1,77 @@
+/* Banner "Mở bằng trình duyệt" khi mở trong Messenger/Facebook/Zalo (src/ui/inAppBrowser.js).
+   Gắn vào body, theo hướng cầm máy thật (không xoay cùng khung game), đơn vị px. */
+.iab {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  z-index: 1000;
+  width: min(440px, calc(100vw - 20px));
+  padding: 14px 16px;
+  border: 2px solid #e8b04b;
+  border-radius: 18px;
+  background: rgba(255, 248, 235, 0.97);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  color: #5a2414;
+  font: 15px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  transform: translateX(-50%);
+  animation: iab-in 400ms ease-out both;
+  pointer-events: auto;
+}
+
+.iab__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 12px;
+}
+
+.iab__text strong {
+  color: #c8102e;
+  font-size: 16px;
+}
+
+.iab__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.iab__btn {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 2px solid #f4b8c5;
+  border-radius: 999px;
+  background: #fff;
+  color: #7a4a32;
+  font: 600 14px/1.2 inherit;
+  font-family: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.iab__btn--primary {
+  border-color: #a50d26;
+  background: linear-gradient(#d61f3c, #c8102e);
+  color: #fff;
+}
+
+.iab__btn--ghost {
+  flex: 0 0 auto;
+  border-color: transparent;
+  background: transparent;
+}
+
+@keyframes iab-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iab {
+    animation: none;
+  }
+}

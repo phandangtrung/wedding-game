@@ -13,6 +13,7 @@ import { initControls } from './ui/controls.js';
 import { initOrientation } from './ui/orientation.js';
 import { initAudio } from './ui/audio.js';
 import { initDebugMenu } from './ui/debugMenu.js';
+import { initInAppBrowser } from './ui/inAppBrowser.js';
 import './ui/ui.css';
 
 // Màn dọc: #app bị xoay 90° bằng CSS (src/ui/orientation.js) → getBoundingClientRect trả kích thước đã xoay (đảo rộng/cao).
@@ -56,6 +57,7 @@ initAudio(); // trước initControls để nút nhạc nằm bên trái nút Xe
 initControls();
 initResponsive(game);
 initOrientation(game);
+initInAppBrowser(); // mở trong Messenger/Zalo → mời mở bằng trình duyệt thật
 
 if (IS_DEBUG) {
   window.__game = game; // cho script thử tự động đọc/đặt trạng thái
